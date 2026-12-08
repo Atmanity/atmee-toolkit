@@ -14,12 +14,6 @@ live sessions. Pick the closest, say which in one line, and build to its recipe;
 most apps are one of these or two combined. Each also meets the limits in
 SKILL.md's "Current limits"; **Expect** names the one that bites it.
 
-When you can reach them (they are not public yet), the Atmee demo apps,
-`https://github.com/Atmanity/atmee-ai-demos`, hold
-these five and other examples (games, tutors, advisors), each with an
-`apps/<app>/README.md` on how it uses the API and what it hit. Read them for
-working patterns; build what this app needs.
-
 ## 1. Guided conversation
 
 A recruiter's screening call, an onboarding, a sales discovery call.
@@ -56,8 +50,8 @@ partner, a shopping assistant.
   the avatar to answer questions about what they show it
   ([Camera](room.md#camera)).
 - **Screen or game:** observe changes in the app and report them as
-  `state` and `event`. For a screen capture, the presence demo uses a vision
-  model to describe what the user is doing and flag noteworthy changes.
+  `state` and `event`. If the app captures a screen, a vision model can
+  describe what is visible and flag noteworthy changes.
 - **`state`:** the latest description whenever it changes.
 - **`event`:** only the noteworthy changes (an error, a finished task),
   `ttl_s` about 15, with "react briefly if it deserves a word".

@@ -70,10 +70,9 @@ They were proven in live sessions, including the timing rules in
    session for a link only when they ask for a LiveKit room by name. Other
    website pages (Studio, API keys, billing, …) are `links` on the avatar
    and on `get_account`: the `atmee-product` skill's Website pages.
-5. **Room messages, camera vision, files, tools and agendas use Causeur**,
-   the default v2 conversation runtime. If the avatar runs on a custom
-   runtime, verify the features the app uses in a live test before you
-   build on them.
+5. **Use a v2 avatar with the default conversation runtime** for room
+   messages, camera input, files, tools and agendas. For a custom runtime,
+   verify the features the app uses in a live session.
 6. **Done means seen live.** A part works when you watched it work in a real
    session (its captions, the session's end state), not when it compiles.
    Quote what the avatar said when you report.

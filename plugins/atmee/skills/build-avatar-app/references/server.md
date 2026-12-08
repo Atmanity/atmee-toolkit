@@ -150,8 +150,8 @@ without `appTools` has none.
 - **`instructions`** is one text for all the tools, at most 4000 characters:
   when to call which.
 - **Limits:** 1 to 30 tools; names unique, `^[a-z][a-z0-9_]{0,47}$`, and not
-  `web_search`, `lookup` or `look_at_file` (Causeur's own); `description` 1 to 500
-  characters; `parameters` at most 4096 bytes; all tools together at most
+  `web_search`, `lookup` or `look_at_file` (reserved names); `description` 1 to
+  500 characters; `parameters` at most 4096 bytes; all tools together at most
   24576 bytes. A tool set that would push the session over the runtime's
   payload limit together with the avatar's own config (its agenda included)
   is refused as well.
@@ -159,9 +159,8 @@ without `appTools` has none.
   `atmee.tool` (`references/room.md`, Tools). When the answer needs server
   data, the page's handler calls its own backend; nothing calls the backend
   directly.
-- **App tools run on Causeur**, the default v2 conversation runtime. A
-  session on the behavior module can accept the declaration without calling
-  the tools.
+- **App tools are supported on the default v2 conversation runtime.** For
+  a custom runtime, confirm that the page actually receives tool calls.
 
 A broken rule answers `400 invalid_tools`, its message naming the tool and the
 rule (`tools/0/parameters/$schema: only JSON Schema 2020-12 ... is accepted`).

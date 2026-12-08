@@ -38,6 +38,14 @@ server. Then:
 atmee keys create --name "<app name>" --avatar <avatarId> --spend-cap <credits> --out .env
 ```
 
+A key belongs to one account, for good: make it on the one picked in step 1,
+the avatar's. With several accounts, before `keys create`, switch to it with
+`atmee accounts use <its id>` (two accounts can share a name), or sign in on
+it with `atmee login --account <its id>`, or set `ATMEE_ACCOUNT_ID`. A key
+can't see or manage the people on its account. `402 plan_required` from any
+call: the account is a team with no plan; its owner or an admin picks one in
+Creator Studio, so tell the developer and don't retry.
+
 `--out` writes `ATMEE_API_KEY=...` into the file and prints no secret. Add the
 rest of the backend's environment to the same file:
 
@@ -62,6 +70,9 @@ Keep the key narrow:
 - **`--avatar`** binds the key to the app's avatar; others answer `403`.
 - **Caps:** `--spend-cap` (and `--spend-cap-window`), `--max-session`,
   `--max-concurrent`. They are the backstop when the app's own limits fail.
+  A new key gets a default monthly spend cap; keep one on an app's key
+  (`--spend-cap none` removes it, and then the key can spend the account's
+  whole balance).
 - **`--visitor-memory`** only if the app sends `visitorId` (below).
 
 ## Start a session: `POST /v1/session`
@@ -164,7 +175,8 @@ rule (`tools/0/parameters/$schema: only JSON Schema 2020-12 ... is accepted`).
   keeps a set of its own; a real app ties each session to its own user.
 - `GET /v1/avatar_sessions/{id}` (also `get_avatar_session`): `status`
   (`pending`, `active`, `completed`, `failed`), `endReason` (`user_left`,
-  `max_duration`, `ended_by_api`, `no_user_joined`, `balance_exhausted`, ...),
+  `max_duration`, `ended_by_api`, `no_user_joined`, `balance_exhausted`,
+  `api_key_spend_cap_reached`, ...),
   `billedSeconds` and `chargedMicrocredits`. Billing runs only while both the
   user and the avatar are in the room.
 

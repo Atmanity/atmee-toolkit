@@ -118,6 +118,19 @@ what you can see then.
 
 Do all of these before saying anything:
 
+- **Which account (first).** When the server has `list_accounts`, call it
+  before the other checks. `login_required` means an API key, whose account is
+  fixed, not a problem: skip the rest of this. Not signed in: the sign-in check
+  below says so. Otherwise settle the account:
+  1. the creator names one in this request: save the id of the one that
+     matches; none or several match: say so and ask step 4's account question
+     now, never go on with another;
+  2. none named: the `accountId` in `atmee-avatars/settings.json`, if listed;
+  3. none saved or listed: the only account there is (saving its id over one
+     that isn't listed), or with several, step 4's account question, asked now.
+
+  Then run every check below with that `accountId`, so the plan and the credits
+  are that account's. It is `locked`: step 5's locked line.
 - **Sign-in.** Call `get_api_key`. A tool that fails asking for sign-in, or
   is missing, means the server is not signed in.
 - **Account.** The `accountId` in `get_api_key`'s answer is the account in
@@ -150,10 +163,19 @@ before telling them anything else:
   one option per account in the error. Save the pick as `"accountId"` in
   `atmee-avatars/settings.json`, then run the sign-in check again with it. Do
   the same when the creator gives another account's id.
+- `list_accounts` left several to choose from (none named and none saved, the
+  saved one isn't listed, or the name fits more than one): the same question,
+  one option per account with its name, your role and its plan, the
+  `isDefault` one first. Save the pick the same way, also when it is the
+  default one, and pass it on every call. More than four accounts don't fit a
+  question's options: list them in the chat, numbered, and ask for the number.
+  Two of one name are told apart by role, plan or id. Never pick for them, not
+  even when the rest of the request says "go ahead".
 - `account_not_allowed`: "The account saved for this project isn't one your
   sign-in can use. Go on with your default account?" On yes, remove
   `"accountId"` from `atmee-avatars/settings.json` and run the sign-in check
   again; on no, stop: the creator signs in as the user of that account.
+  With `list_accounts`, settle the account again as step 3 says instead.
 - `permissions` is `fix`, unless `atmee-avatars/settings.json` has
   `"keepToolPrompts": true`: "Let atmee's tools run without Claude Code
   asking each time? The atmee skills still ask you before anything that
@@ -178,6 +200,13 @@ Without a question tool, ask it in one chat line with the options.
 signed in to atmee on account <its name, or its id when the server gives no
 name>, <balance> credits." Then go on (back to the skill that ran you, if one
 did).
+With `list_accounts`, say the account by its name: "All set: signed in to
+atmee, acting on <name>, <balance> credits."
+
+The account in use is `locked` (a team with no plan): not "All set". Say
+"<name> has no plan yet, so nothing can be made on it. Its owner or an admin
+picks a plan in Creator Studio", and offer one of their other accounts
+instead. Never switch by yourself.
 
 **Something to do:** one line per problem, only the problems, each with its one
 step. No table, no list of what passed.

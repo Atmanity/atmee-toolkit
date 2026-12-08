@@ -155,10 +155,10 @@ func newFakeAuth(t *testing.T) *fakeAuth {
 		if acct == "" {
 			if f.several {
 				js(w, 409, map[string]any{"error": "account_ambiguous", "message": "send X-Account-Id",
-					"accounts": []map[string]any{{"id": "acct-1", "username": "ada"}, {"id": "acct-2"}}})
+					"accounts": []map[string]any{{"id": "aaaaaaaa-0000-4000-8000-000000000001", "username": "ada"}, {"id": "aaaaaaaa-0000-4000-8000-000000000002"}}})
 				return
 			}
-			acct = "acct-1"
+			acct = "aaaaaaaa-0000-4000-8000-000000000001"
 		}
 		js(w, 200, map[string]any{"kind": "user", "userId": "u-1", "accountId": acct})
 	})
@@ -188,7 +188,7 @@ func TestBrowserLoginSignsInAndActsAsTheUser(t *testing.T) {
 	browseFollowing(t)
 
 	out, errOut, code := run(t, "", "login")
-	if code != 0 || !strings.Contains(out, "Signed in as dev@example.com") || !strings.Contains(out, "acct-1") {
+	if code != 0 || !strings.Contains(out, "Signed in as dev@example.com") || !strings.Contains(out, "aaaaaaaa-0000-4000-8000-000000000001") {
 		t.Fatalf("login: %d %q %q", code, out, errOut)
 	}
 	if !strings.Contains(errOut, "/auth/v1/oauth/authorize?") {
@@ -199,7 +199,7 @@ func TestBrowserLoginSignsInAndActsAsTheUser(t *testing.T) {
 		t.Fatalf("saved session: %+v", s)
 	}
 	out, _, code = run(t, "", "whoami")
-	if code != 0 || !strings.Contains(out, "Signed in as dev@example.com") || !strings.Contains(out, "Signed-in user u-1 on account acct-1") {
+	if code != 0 || !strings.Contains(out, "Signed in as dev@example.com") || !strings.Contains(out, "Signed-in user u-1 on account aaaaaaaa-0000-4000-8000-000000000001") {
 		t.Fatalf("whoami: %d %q", code, out)
 	}
 	run(t, "", "logout")
@@ -222,7 +222,7 @@ func TestExpiredSignInIsRefreshedAndSaved(t *testing.T) {
 	if err := st.SaveSession(*s); err != nil {
 		t.Fatal(err)
 	}
-	if out, errOut, code := run(t, "", "whoami"); code != 0 || !strings.Contains(out, "acct-1") {
+	if out, errOut, code := run(t, "", "whoami"); code != 0 || !strings.Contains(out, "aaaaaaaa-0000-4000-8000-000000000001") {
 		t.Fatalf("whoami after expiry: %d %q %q", code, out, errOut)
 	}
 	if s = st.Session(); f.refreshes != 1 || s.RefreshToken != "r2" || time.Until(s.ExpiresAt) < 30*time.Minute {
@@ -239,11 +239,11 @@ func TestSignInOfSeveralAccountsNamesOne(t *testing.T) {
 	if _, errOut, code := run(t, "", "login"); code != 0 || !strings.Contains(errOut, "--account") {
 		t.Fatalf("an ambiguous login says how to pick: %d %q", code, errOut)
 	}
-	if out, _, code := run(t, "", "login", "--account", "acct-2"); code != 0 || !strings.Contains(out, "acct-2") || f.lastAccount != "acct-2" {
+	if out, _, code := run(t, "", "login", "--account", "aaaaaaaa-0000-4000-8000-000000000002"); code != 0 || !strings.Contains(out, "aaaaaaaa-0000-4000-8000-000000000002") || f.lastAccount != "aaaaaaaa-0000-4000-8000-000000000002" {
 		t.Fatalf("--account: %d %q %q", code, out, f.lastAccount)
 	}
-	t.Setenv("ATMEE_ACCOUNT_ID", "acct-3")
-	if out, _, _ := run(t, "", "whoami"); !strings.Contains(out, "acct-3") {
+	t.Setenv("ATMEE_ACCOUNT_ID", "aaaaaaaa-0000-4000-8000-000000000003")
+	if out, _, _ := run(t, "", "whoami"); !strings.Contains(out, "aaaaaaaa-0000-4000-8000-000000000003") {
 		t.Fatalf("ATMEE_ACCOUNT_ID wins: %q", out)
 	}
 }
@@ -298,14 +298,14 @@ func TestSignInWithoutRefreshTokenLastsUntilItExpires(t *testing.T) {
 	if _, errOut, code := run(t, "", "login"); code != 0 {
 		t.Fatal(errOut)
 	}
-	if out, _, code := run(t, "", "whoami"); code != 0 || !strings.Contains(out, "acct-1") {
+	if out, _, code := run(t, "", "whoami"); code != 0 || !strings.Contains(out, "aaaaaaaa-0000-4000-8000-000000000001") {
 		t.Fatalf("a sign-in without a refresh token is kept: %d %q", code, out)
 	}
 	st := creds.Store{Dir: home}
 	s := st.Session()
 	s.ExpiresAt = time.Now().Add(30 * time.Second)
 	_ = st.SaveSession(*s)
-	if out, errOut, code := run(t, "", "whoami"); code != 0 || !strings.Contains(out, "acct-1") {
+	if out, errOut, code := run(t, "", "whoami"); code != 0 || !strings.Contains(out, "aaaaaaaa-0000-4000-8000-000000000001") {
 		t.Fatalf("a token close to expiry is still used: %d %q %q", code, out, errOut)
 	}
 	s.ExpiresAt = time.Now().Add(-time.Minute)
@@ -329,17 +329,17 @@ func TestSigningInAgainKeepsTheAccountOfTheSameUser(t *testing.T) {
 	f := newFakeAuth(t)
 	t.Setenv("ATMEE_BASE_URL", f.srv.URL)
 	browseFollowing(t)
-	if _, errOut, code := run(t, "", "login", "--account", "acct-2"); code != 0 {
+	if _, errOut, code := run(t, "", "login", "--account", "aaaaaaaa-0000-4000-8000-000000000002"); code != 0 {
 		t.Fatal(errOut)
 	}
 	out, errOut, code := run(t, "", "login")
-	if code != 0 || savedAccount(t, home) != "acct-2" || f.lastAccount != "acct-2" || !strings.Contains(out, "Account      acct-2\n") {
+	if code != 0 || savedAccount(t, home) != "aaaaaaaa-0000-4000-8000-000000000002" || f.lastAccount != "aaaaaaaa-0000-4000-8000-000000000002" || !strings.Contains(out, "Account      aaaaaaaa-0000-4000-8000-000000000002\n") {
 		t.Fatalf("the same user keeps the account: %d %q %q", code, out, errOut)
 	}
-	if !strings.Contains(errOut, "Kept the account picked before (acct-2)") || !strings.Contains(out, "Picked by    `atmee login --account`") {
+	if !strings.Contains(errOut, "Kept the account picked before (aaaaaaaa-0000-4000-8000-000000000002)") || !strings.Contains(out, "Picked by    `atmee accounts use` (or `atmee login --account`)") {
 		t.Fatalf("and is told: %q %q", out, errOut)
 	}
-	if run(t, "", "login", "--account", "acct-3"); savedAccount(t, home) != "acct-3" {
+	if run(t, "", "login", "--account", "aaaaaaaa-0000-4000-8000-000000000003"); savedAccount(t, home) != "aaaaaaaa-0000-4000-8000-000000000003" {
 		t.Fatalf("--account overrides: %q", savedAccount(t, home))
 	}
 	out, errOut, code = run(t, "", "login", "--account", "")
@@ -356,14 +356,14 @@ func TestSigningInAsAnotherUserDropsTheAccount(t *testing.T) {
 	f := newFakeAuth(t)
 	t.Setenv("ATMEE_BASE_URL", f.srv.URL)
 	browseFollowing(t)
-	run(t, "", "login", "--account", "acct-2")
+	run(t, "", "login", "--account", "aaaaaaaa-0000-4000-8000-000000000002")
 	f.user = "u-2"
 	out, errOut, code := run(t, "", "login")
 	if code != 0 || savedAccount(t, home) != "" || f.lastAccount != "" || strings.Contains(errOut, "Kept") {
 		t.Fatalf("another user's account is dropped: %d %q %q", code, out, errOut)
 	}
 	// The same user on another API is a different sign-in too.
-	run(t, "", "login", "--account", "acct-2")
+	run(t, "", "login", "--account", "aaaaaaaa-0000-4000-8000-000000000002")
 	g := newFakeAuth(t)
 	g.user = "u-2"
 	t.Setenv("ATMEE_BASE_URL", g.srv.URL)
@@ -371,7 +371,7 @@ func TestSigningInAsAnotherUserDropsTheAccount(t *testing.T) {
 		t.Fatalf("another API's account is dropped: %d %q", code, errOut)
 	}
 	// Tokens that name no user can't be told apart.
-	if a := keptAccount(&creds.Session{BaseURL: "https://x", AccessToken: "opaque", AccountID: "acct-2"}, "https://x", "opaque"); a != "" {
+	if a := keptAccount(&creds.Session{BaseURL: "https://x", AccessToken: "opaque", AccountID: "aaaaaaaa-0000-4000-8000-000000000002"}, "https://x", "opaque"); a != "" {
 		t.Fatalf("kept %q for an unknown user", a)
 	}
 }
@@ -381,18 +381,18 @@ func TestAKeptAccountNoLongerAllowedIsDropped(t *testing.T) {
 	f := newFakeAuth(t)
 	t.Setenv("ATMEE_BASE_URL", f.srv.URL)
 	browseFollowing(t)
-	run(t, "", "login", "--account", "acct-2")
-	f.denied = "acct-2"
+	run(t, "", "login", "--account", "aaaaaaaa-0000-4000-8000-000000000002")
+	f.denied = "aaaaaaaa-0000-4000-8000-000000000002"
 	out, errOut, code := run(t, "", "login")
-	if code != 0 || savedAccount(t, home) != "" || !strings.Contains(out, "acct-1") || !strings.Contains(errOut, "back to the default") {
+	if code != 0 || savedAccount(t, home) != "" || !strings.Contains(out, "aaaaaaaa-0000-4000-8000-000000000001") || !strings.Contains(errOut, "back to the default") {
 		t.Fatalf("%d %q %q", code, out, errOut)
 	}
 	// Also while ATMEE_ACCOUNT_ID names another account, which stays in use.
 	f.denied = ""
-	run(t, "", "login", "--account", "acct-2")
-	f.denied = "acct-2"
-	t.Setenv("ATMEE_ACCOUNT_ID", "acct-4")
-	if out, _, _ = run(t, "", "login"); savedAccount(t, home) != "" || !strings.Contains(out, "acct-4") {
+	run(t, "", "login", "--account", "aaaaaaaa-0000-4000-8000-000000000002")
+	f.denied = "aaaaaaaa-0000-4000-8000-000000000002"
+	t.Setenv("ATMEE_ACCOUNT_ID", "aaaaaaaa-0000-4000-8000-000000000004")
+	if out, _, _ = run(t, "", "login"); savedAccount(t, home) != "" || !strings.Contains(out, "aaaaaaaa-0000-4000-8000-000000000004") {
 		t.Fatalf("with ATMEE_ACCOUNT_ID: %q %q", savedAccount(t, home), out)
 	}
 }
@@ -402,29 +402,29 @@ func TestAKeptAccountNoLongerAllowedIsDropped(t *testing.T) {
 func TestLoginSavesNoAccountTheAPIRefuses(t *testing.T) {
 	home := isolate(t)
 	f := newFakeAuth(t)
-	f.denied = "acct-9"
+	f.denied = "aaaaaaaa-0000-4000-8000-000000000009"
 	t.Setenv("ATMEE_BASE_URL", f.srv.URL)
 	browseFollowing(t)
-	run(t, "", "login", "--account", "acct-2")
-	out, errOut, code := run(t, "", "login", "--account", "acct-9")
-	if code != 1 || savedAccount(t, home) != "" || !strings.Contains(out, "Signed in as") || !strings.Contains(out, "Account      acct-1\n") ||
-		!strings.Contains(errOut, `this login may not act for the account "acct-9". You are signed in, on the default account: no account was saved`) {
+	run(t, "", "login", "--account", "aaaaaaaa-0000-4000-8000-000000000002")
+	out, errOut, code := run(t, "", "login", "--account", "aaaaaaaa-0000-4000-8000-000000000009")
+	if code != 1 || savedAccount(t, home) != "" || !strings.Contains(out, "Signed in as") || !strings.Contains(out, "Account      aaaaaaaa-0000-4000-8000-000000000001\n") ||
+		!strings.Contains(errOut, `this login may not act for the account "aaaaaaaa-0000-4000-8000-000000000009". You are signed in, on the default account: no account was saved`) {
 		t.Fatalf("%d %q %q %q", code, out, errOut, savedAccount(t, home))
 	}
-	if out, errOut, code = run(t, "", "whoami"); code != 0 || !strings.Contains(out, "acct-1") {
+	if out, errOut, code = run(t, "", "whoami"); code != 0 || !strings.Contains(out, "aaaaaaaa-0000-4000-8000-000000000001") {
 		t.Fatalf("later calls work: %d %q %q", code, out, errOut)
 	}
-	out, _, code = run(t, "", "login", "--account", "acct-9", "--json")
+	out, _, code = run(t, "", "login", "--account", "aaaaaaaa-0000-4000-8000-000000000009", "--json")
 	var j map[string]any
 	if err := json.Unmarshal([]byte(out), &j); err != nil || code != 1 || j["signed_in"] != true || j["account_error"] == nil || j["user"] == nil {
 		t.Fatalf("--json: %d %v %s", code, err, out)
 	}
 	// Also while ATMEE_ACCOUNT_ID or a key is in use: what is saved is checked.
-	t.Setenv("ATMEE_ACCOUNT_ID", "acct-4")
-	if _, _, code = run(t, "", "login", "--account", "acct-9"); code != 1 || savedAccount(t, home) != "" {
+	t.Setenv("ATMEE_ACCOUNT_ID", "aaaaaaaa-0000-4000-8000-000000000004")
+	if _, _, code = run(t, "", "login", "--account", "aaaaaaaa-0000-4000-8000-000000000009"); code != 1 || savedAccount(t, home) != "" {
 		t.Fatalf("%d %q", code, savedAccount(t, home))
 	}
-	if _, errOut, code = run(t, "", "login", "--account", "acct-2"); code != 0 || savedAccount(t, home) != "acct-2" {
+	if _, errOut, code = run(t, "", "login", "--account", "aaaaaaaa-0000-4000-8000-000000000002"); code != 0 || savedAccount(t, home) != "aaaaaaaa-0000-4000-8000-000000000002" {
 		t.Fatalf("a good one is saved: %d %q", code, errOut)
 	}
 }
@@ -447,11 +447,11 @@ func TestARefusedAccountVariableSaysWhatItTakes(t *testing.T) {
 		t.Fatalf("login: %d %q", code, errOut)
 	}
 	t.Setenv("ATMEE_ACCOUNT_ID", "")
-	f.denied = "acct-2"
+	f.denied = "aaaaaaaa-0000-4000-8000-000000000002"
 	s := (creds.Store{Dir: os.Getenv("ATMEE_HOME")}).Session()
-	s.AccountID = "acct-2"
+	s.AccountID = "aaaaaaaa-0000-4000-8000-000000000002"
 	_ = (creds.Store{Dir: os.Getenv("ATMEE_HOME")}).SaveSession(*s)
-	if _, errOut, code = run(t, "", "whoami"); code != 1 || !strings.Contains(errOut, "`atmee login --account \"\"` goes back to the default account") {
+	if _, errOut, code = run(t, "", "whoami"); code != 1 || !strings.Contains(errOut, "`atmee accounts use --default` goes back to the default") {
 		t.Fatalf("saved: %d %q", code, errOut)
 	}
 }
@@ -527,7 +527,7 @@ func TestAnAmbiguousAccountListsTheChoices(t *testing.T) {
 	f.several = true
 	t.Setenv("ATMEE_BASE_URL", f.srv.URL)
 	browseFollowing(t)
-	want := "  acct-1  @ada\n  acct-2\n"
+	want := "  aaaaaaaa-0000-4000-8000-000000000001  @ada\n  aaaaaaaa-0000-4000-8000-000000000002\n"
 	if _, errOut, code := run(t, "", "login"); code != 0 || !strings.Contains(errOut, want) {
 		t.Fatalf("login: %d %q", code, errOut)
 	}
@@ -554,10 +554,10 @@ func TestARefusedCommandListsTheAccounts(t *testing.T) {
 	f.srv.Config.Handler.(*http.ServeMux).HandleFunc("GET /v1/account/balance", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusConflict)
-		_, _ = w.Write([]byte(`{"error":"account_ambiguous","message":"name one","accounts":[{"id":"acct-9","username":"lin"}]}`))
+		_, _ = w.Write([]byte(`{"error":"account_ambiguous","message":"name one","accounts":[{"id":"aaaaaaaa-0000-4000-8000-000000000009","username":"lin"}]}`))
 	})
 	out, errOut, code := run(t, "", "balance", "--json")
-	if code != 1 || out != "" || !strings.Contains(errOut, "Error: 409 account_ambiguous: name one\n") || !strings.Contains(errOut, "  acct-9  @lin\n") {
+	if code != 1 || out != "" || !strings.Contains(errOut, "Error: 409 account_ambiguous: name one\n") || !strings.Contains(errOut, "  aaaaaaaa-0000-4000-8000-000000000009  @lin\n") {
 		t.Fatalf("%d %q %q", code, out, errOut)
 	}
 }
@@ -569,7 +569,7 @@ func TestAKeyMakesTheAccountVariableCountForNothing(t *testing.T) {
 	if _, errOut, _ := run(t, "", "balance"); strings.Contains(errOut, "Warning") {
 		t.Fatalf("nothing is ignored: %q", errOut)
 	}
-	t.Setenv("ATMEE_ACCOUNT_ID", "acct-3")
+	t.Setenv("ATMEE_ACCOUNT_ID", "aaaaaaaa-0000-4000-8000-000000000003")
 	out, errOut, code := run(t, "", "account")
 	if code != 0 || strings.Count(errOut, "Warning: ATMEE_ACCOUNT_ID is ignored, because ATMEE_API_KEY is set") != 1 || strings.Contains(out, "Warning") {
 		t.Fatalf("%d %q %q", code, out, errOut)
@@ -593,15 +593,15 @@ func TestAnOlderSignInStillLoads(t *testing.T) {
 	t.Setenv("ATMEE_BASE_URL", f.srv.URL)
 	f.access = jwtFor("", 0)
 	b, _ := json.Marshal(map[string]any{"oauth": map[string]any{"base_url": f.srv.URL, "client_id": "cli-1", "token_endpoint": f.srv.URL,
-		"access_token": f.access, "expires_at": time.Now().Add(time.Hour), "account_id": "acct-2"}})
+		"access_token": f.access, "expires_at": time.Now().Add(time.Hour), "account_id": "aaaaaaaa-0000-4000-8000-000000000002"}})
 	if err := os.WriteFile(filepath.Join(home, "credentials.json"), b, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if out, errOut, code := run(t, "", "whoami"); code != 0 || !strings.Contains(out, "Signed-in user u-1 on account acct-2\n") {
+	if out, errOut, code := run(t, "", "whoami"); code != 0 || !strings.Contains(out, "Signed-in user u-1 on account aaaaaaaa-0000-4000-8000-000000000002\n") {
 		t.Fatalf("%d %q %q", code, out, errOut)
 	}
 	browseFollowing(t)
-	if run(t, "", "login"); savedAccount(t, home) != "acct-2" {
+	if run(t, "", "login"); savedAccount(t, home) != "aaaaaaaa-0000-4000-8000-000000000002" {
 		t.Fatalf("and the account is kept: %q", savedAccount(t, home))
 	}
 }

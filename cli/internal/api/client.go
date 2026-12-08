@@ -140,7 +140,29 @@ type Error struct {
 	ModerationState         string
 	// Accounts are the accounts a 409 account_ambiguous offers.
 	Accounts []AccountChoice
+	// A 409 refusing a change made on an older read, when the API knows:
+	// the avatar's revision now and who saved it.
+	CurrentRevision *int
+	SavedBy         *SavedBy
+	// A 422 refusing one part of a change: the part (Reason says why).
+	Part string
+	// A 503 saved_incomplete: whether the whole change is saved, and the
+	// step after the save that failed (config, persona, rebuild, read_back).
+	Saved *bool
+	Step  string
 }
+
+// SavedBy is who saved the revision a change made on an older read ran
+// into; Label is empty when the API has no name for them.
+type SavedBy struct {
+	Label  string     `json:"label"`
+	Source string     `json:"source"`
+	At     *time.Time `json:"at"`
+}
+
+// CodeSavedIncomplete answers an edit that was saved (in part, when Saved
+// is false) but whose next step failed; sending the same edit again is safe.
+const CodeSavedIncomplete = "saved_incomplete"
 
 // CodeAccountAmbiguous refuses a user of several accounts who named none,
 // when the API cannot tell which one is Personal.
@@ -217,13 +239,20 @@ func check(resp *http.Response, body []byte) error {
 		ModerationState         string   `json:"moderationState"`
 
 		Accounts json.RawMessage `json:"accounts"`
+
+		CurrentRevision *int     `json:"currentRevision"`
+		SavedBy         *SavedBy `json:"savedBy"`
+		Part            string   `json:"part"`
+		Saved           *bool    `json:"saved"`
+		Step            string   `json:"step"`
 		// Seconds, as in Retry-After.
 		RetryAfterSeconds int `json:"retry_after_seconds"`
 	}
 	_ = json.Unmarshal(body, &b)
 	e := &Error{Status: resp.StatusCode, Code: b.Error, Message: b.Message, Reason: b.Reason,
 		Missing: b.Missing, Cap: b.Cap, MonetizingAvatars: b.MonetizingAvatars, PayoutsStatus: b.PayoutsStatus,
-		SponsorPoolMicrocredits: b.SponsorPoolMicrocredits, ModerationState: b.ModerationState}
+		SponsorPoolMicrocredits: b.SponsorPoolMicrocredits, ModerationState: b.ModerationState,
+		CurrentRevision: b.CurrentRevision, SavedBy: b.SavedBy, Part: b.Part, Saved: b.Saved, Step: b.Step}
 	if e.Code == "" {
 		if s, ok := b.Code.(string); ok {
 			e.Code = s

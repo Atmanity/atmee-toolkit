@@ -545,10 +545,12 @@ func (a *app) printCurrentKey(k *api.CurrentUser) {
 			line = fmt.Sprintf("%s of %s credits used %s, %s left", credits(sc.SpentMicrocredits), credits(*sc.LimitMicrocredits), window,
 				credits(deref(sc.RemainingMicrocredits)))
 		}
-		if sc.WindowResetsAt != nil {
+		if sc.LimitMicrocredits == nil {
+			line = "no limit (" + line + ")"
+		} else if sc.WindowResetsAt != nil {
 			line += " (resets " + day(*sc.WindowResetsAt) + ")"
 		}
-		if !sc.Enforced {
+		if sc.LimitMicrocredits != nil && !sc.Enforced {
 			line += "; not enforced on this plan"
 		}
 		a.printf("Spend cap    %s\n", line)

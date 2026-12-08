@@ -103,6 +103,10 @@ instead. The API is at `https://api.atmanity.us`.
   (engine `v2hd`, for Growth and up: `get_account` `limits.v2Pro`) is a v2 avatar on a larger model: the same seeds, agenda and sessions, at
   640×640 by default or another of `limits.v2ProResolutions` (for example
   864×480).
+- **Avatar history** (`list_avatar_revisions`,
+  `get_avatar_revision`, `restore_avatar_revision`, `atmee avatars revisions`):
+  every change with who made it and from where; restore a revision, whole or
+  in parts, as a new revision. Billing settings never restore.
 - **Account:** the balance, the plan with its limits, per-minute prices and
   generation prices, and who the caller is.
 - **Generation:** portraits from a description, an enhanced or restyled

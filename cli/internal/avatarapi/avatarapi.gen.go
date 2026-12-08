@@ -654,6 +654,24 @@ func (e AvatarKind) Valid() bool {
 	}
 }
 
+// Defines values for AvatarMemoryCopyStatus.
+const (
+	AvatarMemoryCopyStatusFailed AvatarMemoryCopyStatus = "failed"
+	AvatarMemoryCopyStatusQueued AvatarMemoryCopyStatus = "queued"
+)
+
+// Valid indicates whether the value is a known member of the AvatarMemoryCopyStatus enum.
+func (e AvatarMemoryCopyStatus) Valid() bool {
+	switch e {
+	case AvatarMemoryCopyStatusFailed:
+		return true
+	case AvatarMemoryCopyStatusQueued:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AvatarPartResponseStatus.
 const (
 	AvatarPartResponseStatusBuilding AvatarPartResponseStatus = "building"
@@ -803,43 +821,46 @@ func (e AvatarSessionStatusResponseBillingMode) Valid() bool {
 
 // Defines values for AvatarSessionStatusResponseEndReason.
 const (
-	AgentLeft        AvatarSessionStatusResponseEndReason = "agent_left"
-	AvatarDidNotJoin AvatarSessionStatusResponseEndReason = "avatar_did_not_join"
-	AvatarEnded      AvatarSessionStatusResponseEndReason = "avatar_ended"
-	AvatarRemoved    AvatarSessionStatusResponseEndReason = "avatar_removed"
-	BalanceExhausted AvatarSessionStatusResponseEndReason = "balance_exhausted"
-	EndedByApi       AvatarSessionStatusResponseEndReason = "ended_by_api"
-	Error            AvatarSessionStatusResponseEndReason = "error"
-	MaxDuration      AvatarSessionStatusResponseEndReason = "max_duration"
-	NoUserJoined     AvatarSessionStatusResponseEndReason = "no_user_joined"
-	RoomClosed       AvatarSessionStatusResponseEndReason = "room_closed"
-	UserLeft         AvatarSessionStatusResponseEndReason = "user_left"
+	AvatarSessionStatusResponseEndReasonAgentLeft             AvatarSessionStatusResponseEndReason = "agent_left"
+	AvatarSessionStatusResponseEndReasonApiKeySpendCapReached AvatarSessionStatusResponseEndReason = "api_key_spend_cap_reached"
+	AvatarSessionStatusResponseEndReasonAvatarDidNotJoin      AvatarSessionStatusResponseEndReason = "avatar_did_not_join"
+	AvatarSessionStatusResponseEndReasonAvatarEnded           AvatarSessionStatusResponseEndReason = "avatar_ended"
+	AvatarSessionStatusResponseEndReasonAvatarRemoved         AvatarSessionStatusResponseEndReason = "avatar_removed"
+	AvatarSessionStatusResponseEndReasonBalanceExhausted      AvatarSessionStatusResponseEndReason = "balance_exhausted"
+	AvatarSessionStatusResponseEndReasonEndedByApi            AvatarSessionStatusResponseEndReason = "ended_by_api"
+	AvatarSessionStatusResponseEndReasonError                 AvatarSessionStatusResponseEndReason = "error"
+	AvatarSessionStatusResponseEndReasonMaxDuration           AvatarSessionStatusResponseEndReason = "max_duration"
+	AvatarSessionStatusResponseEndReasonNoUserJoined          AvatarSessionStatusResponseEndReason = "no_user_joined"
+	AvatarSessionStatusResponseEndReasonRoomClosed            AvatarSessionStatusResponseEndReason = "room_closed"
+	AvatarSessionStatusResponseEndReasonUserLeft              AvatarSessionStatusResponseEndReason = "user_left"
 )
 
 // Valid indicates whether the value is a known member of the AvatarSessionStatusResponseEndReason enum.
 func (e AvatarSessionStatusResponseEndReason) Valid() bool {
 	switch e {
-	case AgentLeft:
+	case AvatarSessionStatusResponseEndReasonAgentLeft:
 		return true
-	case AvatarDidNotJoin:
+	case AvatarSessionStatusResponseEndReasonApiKeySpendCapReached:
 		return true
-	case AvatarEnded:
+	case AvatarSessionStatusResponseEndReasonAvatarDidNotJoin:
 		return true
-	case AvatarRemoved:
+	case AvatarSessionStatusResponseEndReasonAvatarEnded:
 		return true
-	case BalanceExhausted:
+	case AvatarSessionStatusResponseEndReasonAvatarRemoved:
 		return true
-	case EndedByApi:
+	case AvatarSessionStatusResponseEndReasonBalanceExhausted:
 		return true
-	case Error:
+	case AvatarSessionStatusResponseEndReasonEndedByApi:
 		return true
-	case MaxDuration:
+	case AvatarSessionStatusResponseEndReasonError:
 		return true
-	case NoUserJoined:
+	case AvatarSessionStatusResponseEndReasonMaxDuration:
 		return true
-	case RoomClosed:
+	case AvatarSessionStatusResponseEndReasonNoUserJoined:
 		return true
-	case UserLeft:
+	case AvatarSessionStatusResponseEndReasonRoomClosed:
+		return true
+	case AvatarSessionStatusResponseEndReasonUserLeft:
 		return true
 	default:
 		return false
@@ -1655,34 +1676,34 @@ func (e GenerationOutputStatus) Valid() bool {
 
 // Defines values for PaymentRequiredResponseError.
 const (
-	ApiKeySpendCapReached                 PaymentRequiredResponseError = "api_key_spend_cap_reached"
-	ConcurrentSessionLimit                PaymentRequiredResponseError = "concurrent_session_limit"
-	DailyChatLimit                        PaymentRequiredResponseError = "daily_chat_limit"
-	InsufficientCredits                   PaymentRequiredResponseError = "insufficient_credits"
-	InsufficientV2Credits                 PaymentRequiredResponseError = "insufficient_v2_credits"
-	PaidCreditsRequiredForMonetizedAvatar PaymentRequiredResponseError = "paid_credits_required_for_monetized_avatar"
-	SponsorBudgetExhausted                PaymentRequiredResponseError = "sponsor_budget_exhausted"
-	VisitorDailyLimitReached              PaymentRequiredResponseError = "visitor_daily_limit_reached"
+	PaymentRequiredResponseErrorApiKeySpendCapReached                 PaymentRequiredResponseError = "api_key_spend_cap_reached"
+	PaymentRequiredResponseErrorConcurrentSessionLimit                PaymentRequiredResponseError = "concurrent_session_limit"
+	PaymentRequiredResponseErrorDailyChatLimit                        PaymentRequiredResponseError = "daily_chat_limit"
+	PaymentRequiredResponseErrorInsufficientCredits                   PaymentRequiredResponseError = "insufficient_credits"
+	PaymentRequiredResponseErrorInsufficientV2Credits                 PaymentRequiredResponseError = "insufficient_v2_credits"
+	PaymentRequiredResponseErrorPaidCreditsRequiredForMonetizedAvatar PaymentRequiredResponseError = "paid_credits_required_for_monetized_avatar"
+	PaymentRequiredResponseErrorSponsorBudgetExhausted                PaymentRequiredResponseError = "sponsor_budget_exhausted"
+	PaymentRequiredResponseErrorVisitorDailyLimitReached              PaymentRequiredResponseError = "visitor_daily_limit_reached"
 )
 
 // Valid indicates whether the value is a known member of the PaymentRequiredResponseError enum.
 func (e PaymentRequiredResponseError) Valid() bool {
 	switch e {
-	case ApiKeySpendCapReached:
+	case PaymentRequiredResponseErrorApiKeySpendCapReached:
 		return true
-	case ConcurrentSessionLimit:
+	case PaymentRequiredResponseErrorConcurrentSessionLimit:
 		return true
-	case DailyChatLimit:
+	case PaymentRequiredResponseErrorDailyChatLimit:
 		return true
-	case InsufficientCredits:
+	case PaymentRequiredResponseErrorInsufficientCredits:
 		return true
-	case InsufficientV2Credits:
+	case PaymentRequiredResponseErrorInsufficientV2Credits:
 		return true
-	case PaidCreditsRequiredForMonetizedAvatar:
+	case PaymentRequiredResponseErrorPaidCreditsRequiredForMonetizedAvatar:
 		return true
-	case SponsorBudgetExhausted:
+	case PaymentRequiredResponseErrorSponsorBudgetExhausted:
 		return true
-	case VisitorDailyLimitReached:
+	case PaymentRequiredResponseErrorVisitorDailyLimitReached:
 		return true
 	default:
 		return false
@@ -1752,6 +1773,27 @@ func (e SpeechSessionEndResponseStatus) Valid() bool {
 	case SpeechSessionEndResponseStatusCompleted:
 		return true
 	case SpeechSessionEndResponseStatusFailed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SpeechSessionMode.
+const (
+	SpeechSessionModeRender SpeechSessionMode = "render"
+	SpeechSessionModeSpeech SpeechSessionMode = "speech"
+	SpeechSessionModeText   SpeechSessionMode = "text"
+)
+
+// Valid indicates whether the value is a known member of the SpeechSessionMode enum.
+func (e SpeechSessionMode) Valid() bool {
+	switch e {
+	case SpeechSessionModeRender:
+		return true
+	case SpeechSessionModeSpeech:
+		return true
+	case SpeechSessionModeText:
 		return true
 	default:
 		return false
@@ -2210,9 +2252,11 @@ type AccountPlan struct {
 	// CycleEnd When the current billing cycle ends.
 	CycleEnd *time.Time `json:"cycleEnd,omitempty"`
 
-	// IncludedMicrocredits Credits the plan grants each cycle.
-	IncludedMicrocredits *int64  `json:"includedMicrocredits,omitempty"`
-	Name                 *string `json:"name,omitempty"`
+	// IncludedMicrocredits Microcredits the account actually receives from its plan each cycle. 0 for a team with no active plan, which gets no plan credits.
+	IncludedMicrocredits *int64 `json:"includedMicrocredits,omitempty"`
+
+	// Name The plan's name as the account is shown it. Atmee can give an account its own name for the plan (e.g. a pilot); use code to tell plans apart.
+	Name *string `json:"name,omitempty"`
 
 	// PendingPlan The plan the account moves to at the end of the cycle; absent when none is scheduled.
 	PendingPlan *PlanRef `json:"pendingPlan,omitempty"`
@@ -2311,6 +2355,9 @@ type ApiErrorResponse struct {
 	// Error Machine-readable code (e.g. invalid_zip, insufficient_scope, avatar_not_found).
 	Error   string `json:"error"`
 	Message string `json:"message"`
+
+	// ReplacedBy `avatar_session_replaced` only: the avatar session that holds the replaced one's seal chain now. Link to it, or replace it.
+	ReplacedBy *openapi_types.UUID `json:"replacedBy,omitempty"`
 }
 
 // ApiKey An API key's settings. The secret is never part of it.
@@ -2339,8 +2386,8 @@ type ApiKey struct {
 	RevokedAt         *time.Time     `json:"revokedAt,omitempty"`
 	Scopes            []ApiKeyScopes `json:"scopes"`
 
-	// SpendCapMicrocredits What the key may spend per `spendCapWindow` (100 microcredits = 1 credit).
-	SpendCapMicrocredits int                  `json:"spendCapMicrocredits"`
+	// SpendCapMicrocredits What the key may spend per `spendCapWindow` (100 microcredits = 1 credit); null = no spend cap.
+	SpendCapMicrocredits *int                 `json:"spendCapMicrocredits"`
 	SpendCapWindow       ApiKeySpendCapWindow `json:"spendCapWindow"`
 
 	// VisitorMemory Whether sessions started with this key may remember a visitor across sessions (`visitorId`).
@@ -2371,8 +2418,13 @@ type ApiKeyCreateRequest struct {
 	// generation also need `avatars:write`. Default: just `sessions`.
 	Scopes *[]ApiKeyCreateRequestScopes `json:"scopes,omitempty"`
 
-	// SpendCapMicrocredits Default 50000 (500 credits).
+	// SpendCapMicrocredits Default 50000 (500 credits). Not with `spendCapUnlimited`.
 	SpendCapMicrocredits *int `json:"spendCapMicrocredits,omitempty"`
+
+	// SpendCapUnlimited true creates the key with no spend cap: it can spend the
+	// account's whole balance, including auto top-ups. Can't be combined
+	// with `spendCapMicrocredits` (400). Default false.
+	SpendCapUnlimited *bool `json:"spendCapUnlimited,omitempty"`
 
 	// SpendCapWindow Default monthly.
 	SpendCapWindow *ApiKeyCreateRequestSpendCapWindow `json:"spendCapWindow,omitempty"`
@@ -2403,7 +2455,7 @@ type ApiKeySecret struct {
 
 // ApiKeySpendCap defines model for ApiKeySpendCap.
 type ApiKeySpendCap struct {
-	// Enforced False when the cap is not applied (an unlimited plan, or billing switched off).
+	// Enforced false when the cap is not applied: no cap on the key, an unlimited plan, or billing switched off.
 	Enforced bool `json:"enforced"`
 
 	// LimitMicrocredits The cap; absent when the key has none.
@@ -2431,10 +2483,17 @@ type ApiKeyUpdateRequest struct {
 	Name                  *string             `json:"name,omitempty"`
 
 	// Scopes The key's whole set of scopes; `sessions` is always included.
-	Scopes               *[]ApiKeyUpdateRequestScopes       `json:"scopes,omitempty"`
-	SpendCapMicrocredits *int                               `json:"spendCapMicrocredits,omitempty"`
-	SpendCapWindow       *ApiKeyUpdateRequestSpendCapWindow `json:"spendCapWindow,omitempty"`
-	VisitorMemory        *bool                              `json:"visitorMemory,omitempty"`
+	Scopes *[]ApiKeyUpdateRequestScopes `json:"scopes,omitempty"`
+
+	// SpendCapMicrocredits The key's new spend cap; on a key without a cap, this sets one again. Not with `spendCapUnlimited`.
+	SpendCapMicrocredits *int `json:"spendCapMicrocredits,omitempty"`
+
+	// SpendCapUnlimited true removes the key's spend cap: it can then spend the account's
+	// whole balance, including auto top-ups. Can't be combined with
+	// `spendCapMicrocredits` (400); false or absent changes nothing.
+	SpendCapUnlimited *bool                              `json:"spendCapUnlimited,omitempty"`
+	SpendCapWindow    *ApiKeyUpdateRequestSpendCapWindow `json:"spendCapWindow,omitempty"`
+	VisitorMemory     *bool                              `json:"visitorMemory,omitempty"`
 }
 
 // ApiKeyUpdateRequestScopes defines model for ApiKeyUpdateRequest.Scopes.
@@ -2515,6 +2574,12 @@ type AvatarAppearanceJsonRequest struct {
 
 // AvatarCopyOptions defines model for AvatarCopyOptions.
 type AvatarCopyOptions struct {
+	// ConversationMemory What the source remembers (`people`: how many people). It comes along only when asked for (`conversationMemory` on duplicate); `allowed` is for a copy into the source's own account, it never comes along into another. A copy made with it keeps its own separate memory afterwards.
+	ConversationMemory struct {
+		Allowed bool `json:"allowed"`
+		People  int  `json:"people"`
+	} `json:"conversationMemory"`
+
 	// Integrations `allowed` is for a copy into the source's own account; they never come along into another.
 	Integrations struct {
 		Allowed bool `json:"allowed"`
@@ -2664,6 +2729,9 @@ type AvatarCreateResponse struct {
 	// they are ready immediately and render video for an external agent, but
 	// `readyToChat` stays false until a voice is added via `PUT /voice`.
 	Kind AvatarKind `json:"kind"`
+
+	// MemoryCopy A duplicate's background copy of the source's conversation memory, taken once; present only when `conversationMemory` was asked for and allowed. From then on the copy's memory is its own, separate from the source's.
+	MemoryCopy *AvatarMemoryCopy `json:"memoryCopy,omitempty"`
 
 	// MissingInputs What a `draft` was created without; absent otherwise.
 	MissingInputs *[]AvatarCreateResponseMissingInputs `json:"missingInputs,omitempty"`
@@ -2961,6 +3029,9 @@ type AvatarDuplicateRequest struct {
 	// AccountId The account the copy is made in; absent is the account the call acts for. Only a signed-in user may name another of its accounts; an API key copies within its own account.
 	AccountId *openapi_types.UUID `json:"accountId,omitempty"`
 
+	// ConversationMemory Copy, in the background, what the source remembers of each person; absent is `false`. Only for your own avatar copied into its own account. The copy then keeps its own separate memory; conversations with either avatar after the copy don't reach the other.
+	ConversationMemory *bool `json:"conversationMemory,omitempty"`
+
 	// Engine The copy's engine; absent keeps the source's. Any engine, an older model included.<!-- v2pro --> `v2pro` is V2 HD's former name, read as `v2hd`.<!-- /v2pro -->
 	Engine *AvatarDuplicateRequestEngine `json:"engine,omitempty"`
 
@@ -3124,6 +3195,15 @@ type AvatarListResponse struct {
 	// Total How many avatars match, across all pages. Only when the list is sorted, searched, filtered or paged by `offset`.
 	Total *int `json:"total,omitempty"`
 }
+
+// AvatarMemoryCopy A duplicate's background copy of the source's conversation memory, taken once; present only when `conversationMemory` was asked for and allowed. From then on the copy's memory is its own, separate from the source's.
+type AvatarMemoryCopy struct {
+	// Status `queued`: the memory is being copied in the background (the copy is usable now). `failed`: it could not be queued; the copy exists without it.
+	Status AvatarMemoryCopyStatus `json:"status"`
+}
+
+// AvatarMemoryCopyStatus `queued`: the memory is being copied in the background (the copy is usable now). `failed`: it could not be queued; the copy exists without it.
+type AvatarMemoryCopyStatus string
 
 // AvatarMonetization An avatar's monetization, as Creator Studio's monetization panel shows it (read only here).
 type AvatarMonetization struct {
@@ -3406,8 +3486,10 @@ type AvatarSessionStatusResponse struct {
 	// the avatar ended the call; `avatar_removed` you removed the avatar
 	// participant (render); `max_duration` the granted length ran out;
 	// `ended_by_api` you ended it; `room_closed` the room closed;
-	// `balance_exhausted` a metered session ran out of credits or hit
-	// the key's spend cap; `no_user_joined` nobody joined within the
+	// `balance_exhausted` a metered session ran out of credits;
+	// `api_key_spend_cap_reached` the API key reached its spend cap
+	// (the account may still have credits; raise or remove the key's
+	// cap); `no_user_joined` nobody joined within the
 	// join window (60 s after the avatar); `avatar_did_not_join` the
 	// avatar never joined; `error` anything else (see `failureCode`).
 	EndReason *AvatarSessionStatusResponseEndReason `json:"endReason,omitempty"`
@@ -3442,8 +3524,10 @@ type AvatarSessionStatusResponseBillingMode string
 // the avatar ended the call; `avatar_removed` you removed the avatar
 // participant (render); `max_duration` the granted length ran out;
 // `ended_by_api` you ended it; `room_closed` the room closed;
-// `balance_exhausted` a metered session ran out of credits or hit
-// the key's spend cap; `no_user_joined` nobody joined within the
+// `balance_exhausted` a metered session ran out of credits;
+// `api_key_spend_cap_reached` the API key reached its spend cap
+// (the account may still have credits; raise or remove the key's
+// cap); `no_user_joined` nobody joined within the
 // join window (60 s after the avatar); `avatar_did_not_join` the
 // avatar never joined; `error` anything else (see `failureCode`).
 type AvatarSessionStatusResponseEndReason string
@@ -4868,6 +4952,27 @@ type GenerationOutput struct {
 // GenerationOutputStatus `ready`: it can be downloaded (`url`). `used`: an avatar was made from it. `expired`: past `expiresAt`. `deleted`: deleted.
 type GenerationOutputStatus string
 
+// GenerationPaymentRequiredResponse defines model for GenerationPaymentRequiredResponse.
+type GenerationPaymentRequiredResponse struct {
+	// Error insufficient_credits | insufficient_v2_credits | api_key_spend_cap_reached | plan_required
+	Error string `json:"error"`
+
+	// Message What happened and what to do, e.g. "This API key has used 500.00 of its 500.00 credits this month; the cap resets 2027-01-01T00:00:00Z. Raise or remove the key's spend cap in Studio › API keys."
+	Message string `json:"message"`
+
+	// SpendCap Set only for `error: api_key_spend_cap_reached`, when the key's spend
+	// could be read: the key's cap and its use in the current window, as
+	// `GET /v1/api_keys/current` reports it (`enforced` is always true
+	// here). `remainingMicrocredits` above 0 means what is left is too
+	// little for the call (a session's first billing window, or a
+	// generation call's price). Raise or remove the cap in Studio or with
+	// `PATCH /v1/api_keys/{apiKeyId}`.
+	//
+	//
+	// Examples: {"enforced":true,"limitMicrocredits":50000,"remainingMicrocredits":0,"spentMicrocredits":50000,"window":"monthly","windowResetsAt":"2027-01-01T00:00:00Z"}
+	SpendCap *SpendCapReached `json:"spendCap,omitempty"`
+}
+
 // GenerationPricing The price of each generation operation, per call, charged only when at
 // least one output comes back. Portraits, enhancements and voices are paid
 // from the plan's free generation allowance first (`freeAllowance`), then
@@ -4965,7 +5070,12 @@ type KnowledgeAssetRef struct {
 // to start a session. Anyone can talk to any avatar: a session on a
 // V1, V2 or V2 HD avatar spends any credits at that model's rate.
 // `insufficient_v2_credits` is no longer sent; it stays in the list for
-// older clients.
+// older clients. `api_key_spend_cap_reached` (the key's spend cap, not
+// the account's credits) carries `spendCap` when the key's spend could
+// be read, and a message saying how much of the cap is used and when it
+// resets, e.g. "This API key has used 500.00 of its 500.00 credits this
+// month; the cap resets 2027-01-01T00:00:00Z. Raise or remove the key's
+// spend cap in Studio › API keys."
 type PaymentRequiredResponse struct {
 	// Error Error code identifying the type of payment issue
 	//
@@ -4981,6 +5091,18 @@ type PaymentRequiredResponse struct {
 	//
 	// Examples: 2026-05-27T07:00:00Z
 	ResetsAt *time.Time `json:"resetsAt,omitempty"`
+
+	// SpendCap Set only for `error: api_key_spend_cap_reached`, when the key's spend
+	// could be read: the key's cap and its use in the current window, as
+	// `GET /v1/api_keys/current` reports it (`enforced` is always true
+	// here). `remainingMicrocredits` above 0 means what is left is too
+	// little for the call (a session's first billing window, or a
+	// generation call's price). Raise or remove the cap in Studio or with
+	// `PATCH /v1/api_keys/{apiKeyId}`.
+	//
+	//
+	// Examples: {"enforced":true,"limitMicrocredits":50000,"remainingMicrocredits":0,"spentMicrocredits":50000,"window":"monthly","windowResetsAt":"2027-01-01T00:00:00Z"}
+	SpendCap *SpendCapReached `json:"spendCap,omitempty"`
 }
 
 // PaymentRequiredResponseError Error code identifying the type of payment issue
@@ -5085,11 +5207,17 @@ type SpeechSessionCreateRequest struct {
 	// AvatarId An avatar of this account, with a voice, whose persona and voice the session uses (an avatar-scoped key's own avatar).
 	AvatarId openapi_types.UUID `json:"avatarId"`
 
+	// AvatarSessionId One of your live avatar sessions to seal the avatar's prompts for (see the operation). `404 avatar_session_not_found` when it is not yours, `409 avatar_session_ended` once it ended.
+	AvatarSessionId *openapi_types.UUID `json:"avatarSessionId,omitempty"`
+
 	// Language BCP 47 language of the conversation (e.g. `en`, `fr-FR`); passed to the speech server as given.
 	Language *string `json:"language,omitempty"`
 
 	// MaxDurationSeconds The session's length in seconds (default 600), counted from the reservation (this call), whenever the connection opens. Shortened when the balance or the plan allows less; the answer says what was granted (`actualDurationSeconds`).
 	MaxDurationSeconds *int `json:"maxDurationSeconds,omitempty"`
+
+	// Mode What the session does (see the operation); omitted, `speech`.
+	Mode *SpeechSessionMode `json:"mode,omitempty"`
 
 	// Settings `session.start` fields pinned by your backend: the client cannot set them (see the operation).
 	Settings *SpeechSessionPinnedSettings `json:"settings,omitempty"`
@@ -5100,6 +5228,9 @@ type SpeechSessionCreateResponse struct {
 	// ActualDurationSeconds The length granted by the key's and the plan's limits (the balance does not shorten it; the session ends earlier if the balance or the key's spend cap runs out), counted from the reservation (this call), whenever the connection opens; the session ends at the reservation plus this many seconds (`endsAt` on GET).
 	ActualDurationSeconds int `json:"actualDurationSeconds"`
 
+	// AvatarSessionId The avatar session the session is linked to; absent when it is not linked (no prompts).
+	AvatarSessionId *openapi_types.UUID `json:"avatarSessionId,omitempty"`
+
 	// BillingMode Deprecated; always `metered` for a billed session (see EmbedSessionStartResponse.billingMode).
 	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	BillingMode *SpeechSessionCreateResponseBillingMode `json:"billingMode,omitempty"`
@@ -5107,6 +5238,12 @@ type SpeechSessionCreateResponse struct {
 	// DurationCapped True when `actualDurationSeconds` is shorter than `requestedDurationSeconds`.
 	DurationCapped bool          `json:"durationCapped"`
 	Links          *SessionLinks `json:"links,omitempty"`
+
+	// Mode What a speech session does: `speech` speech-to-speech, `render`
+	// render-only events, `text` voicing the agent's text. Absent from an
+	// answer about a session started without `mode` or `avatarSessionId`
+	// (speech-to-speech, as before).
+	Mode *SpeechSessionMode `json:"mode,omitempty"`
 
 	// RequestedDurationSeconds The `maxDurationSeconds` you sent; omitted when you sent none.
 	RequestedDurationSeconds *int               `json:"requestedDurationSeconds,omitempty"`
@@ -5142,6 +5279,12 @@ type SpeechSessionEndResponse struct {
 
 // SpeechSessionEndResponseStatus `active` when a connection is open: the end is requested (`endRequestedAt`) and settles at its next usage report.
 type SpeechSessionEndResponseStatus string
+
+// SpeechSessionMode What a speech session does: `speech` speech-to-speech, `render`
+// render-only events, `text` voicing the agent's text. Absent from an
+// answer about a session started without `mode` or `avatarSessionId`
+// (speech-to-speech, as before).
+type SpeechSessionMode string
 
 // SpeechSessionPinnedSettings The `session.start` fields a developer may pin, with the speech
 // server's limits for them (a violation answers `422
@@ -5217,18 +5360,21 @@ type SpeechSessionStatusResponse struct {
 	// ActualDurationSeconds The length granted.
 	ActualDurationSeconds int                 `json:"actualDurationSeconds"`
 	AvatarId              *openapi_types.UUID `json:"avatarId,omitempty"`
-	BilledSeconds         *int                `json:"billedSeconds,omitempty"`
+
+	// AvatarSessionId The avatar session the session is linked to; absent when it is not linked (no prompts).
+	AvatarSessionId *openapi_types.UUID `json:"avatarSessionId,omitempty"`
+	BilledSeconds   *int                `json:"billedSeconds,omitempty"`
 
 	// BillingMode Deprecated; always `metered` for a billed session (see EmbedSessionStartResponse.billingMode).
 	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	BillingMode         *SpeechSessionStatusResponseBillingMode `json:"billingMode,omitempty"`
 	ChargedMicrocredits *int                                    `json:"chargedMicrocredits,omitempty"`
 
-	// ConnectedAt When billing started (the speech server's first usage report); null until then.
+	// ConnectedAt When billing started (the speech server's first usage report); null until then, and always for a `render` session, which is not billed.
 	ConnectedAt *time.Time `json:"connectedAt,omitempty"`
 	CreatedAt   *time.Time `json:"createdAt,omitempty"`
 
-	// EndReason Why it ended (`user_left`, `max_duration`, `balance_exhausted`, `ended_by_api`, `error`, ...; see AvatarSessionStatusResponse.endReason); null while it is live.
+	// EndReason Why it ended (`user_left`, `max_duration`, `balance_exhausted`, `api_key_spend_cap_reached`, `ended_by_api`, `error`, ...; see AvatarSessionStatusResponse.endReason); null while it is live.
 	EndReason *string `json:"endReason,omitempty"`
 
 	// EndRequestedAt When you ended the session while a connection was open; it settles at the connection's next usage report (within 30 s).
@@ -5236,11 +5382,17 @@ type SpeechSessionStatusResponse struct {
 	EndedAt        *time.Time `json:"endedAt,omitempty"`
 
 	// EndsAt When the session's time runs out (the reservation plus `actualDurationSeconds`).
-	EndsAt      time.Time                         `json:"endsAt"`
-	FailureCode *string                           `json:"failureCode,omitempty"`
-	Language    *string                           `json:"language,omitempty"`
-	SessionId   openapi_types.UUID                `json:"sessionId"`
-	Status      SpeechSessionStatusResponseStatus `json:"status"`
+	EndsAt      time.Time `json:"endsAt"`
+	FailureCode *string   `json:"failureCode,omitempty"`
+	Language    *string   `json:"language,omitempty"`
+
+	// Mode What a speech session does: `speech` speech-to-speech, `render`
+	// render-only events, `text` voicing the agent's text. Absent from an
+	// answer about a session started without `mode` or `avatarSessionId`
+	// (speech-to-speech, as before).
+	Mode      *SpeechSessionMode                `json:"mode,omitempty"`
+	SessionId openapi_types.UUID                `json:"sessionId"`
+	Status    SpeechSessionStatusResponseStatus `json:"status"`
 }
 
 // SpeechSessionStatusResponseBillingMode Deprecated; always `metered` for a billed session (see EmbedSessionStartResponse.billingMode).
@@ -5250,6 +5402,15 @@ type SpeechSessionStatusResponseBillingMode string
 
 // SpeechSessionStatusResponseStatus defines model for SpeechSessionStatusResponse.Status.
 type SpeechSessionStatusResponseStatus string
+
+// SpendCapReached Set only for `error: api_key_spend_cap_reached`, when the key's spend
+// could be read: the key's cap and its use in the current window, as
+// `GET /v1/api_keys/current` reports it (`enforced` is always true
+// here). `remainingMicrocredits` above 0 means what is left is too
+// little for the call (a session's first billing window, or a
+// generation call's price). Raise or remove the cap in Studio or with
+// `PATCH /v1/api_keys/{apiKeyId}`.
+type SpendCapReached = ApiKeySpendCap
 
 // SponsorGrantRequest defines model for SponsorGrantRequest.
 type SponsorGrantRequest struct {
@@ -5396,7 +5557,7 @@ type GenerationConflict = ApiErrorResponse
 type GenerationForbidden = ApiErrorResponse
 
 // GenerationPaymentRequired defines model for GenerationPaymentRequired.
-type GenerationPaymentRequired = ApiErrorResponse
+type GenerationPaymentRequired = GenerationPaymentRequiredResponse
 
 // GenerationProviderFailed defines model for GenerationProviderFailed.
 type GenerationProviderFailed = ApiErrorResponse
@@ -6172,7 +6333,11 @@ type ClientInterface interface {
 	// always included), bind it to one avatar with `avatarId` when it
 	// serves one app, and set its own caps. Omitted caps take the plan's
 	// maximum; a value above the plan's is lowered to it. The spend cap
-	// defaults to 500 credits (50,000 microcredits) per `spendCapWindow`.
+	// defaults to 500 credits (50,000 microcredits) per `spendCapWindow`;
+	// set `spendCapMicrocredits` to change it, or pass `spendCapUnlimited:
+	// true` for no cap. A key without a cap can spend the account's whole
+	// balance, including auto top-ups. Sending both is `400
+	// invalid_api_key_request`.
 	//
 	// Any signed-in user of the account may create keys; an API key is
 	// answered `403 login_required`. Giving a key `billing:write` takes the
@@ -6194,7 +6359,11 @@ type ClientInterface interface {
 	// always included), bind it to one avatar with `avatarId` when it
 	// serves one app, and set its own caps. Omitted caps take the plan's
 	// maximum; a value above the plan's is lowered to it. The spend cap
-	// defaults to 500 credits (50,000 microcredits) per `spendCapWindow`.
+	// defaults to 500 credits (50,000 microcredits) per `spendCapWindow`;
+	// set `spendCapMicrocredits` to change it, or pass `spendCapUnlimited:
+	// true` for no cap. A key without a cap can spend the account's whole
+	// balance, including auto top-ups. Sending both is `400
+	// invalid_api_key_request`.
 	//
 	// Any signed-in user of the account may create keys; an API key is
 	// answered `403 login_required`. Giving a key `billing:write` takes the
@@ -6218,7 +6387,8 @@ type ClientInterface interface {
 	//   key set up for metered billing may also have no session cap
 	//   (`maxSessionSeconds` absent) and spend fewer kinds of credit
 	//   (`couponSpendable` on `GET /v1/account/balance`).
-	//   `spendCap.enforced` is false when the cap is not applied;
+	//   `spendCap.enforced` is false when the cap is not applied (no cap on
+	//   the key, an unlimited plan, or billing switched off);
 	//   `limitMicrocredits` and `remainingMicrocredits` are absent when the
 	//   key has no cap, and `windowResetsAt` for a lifetime cap (`window:
 	//   total`).
@@ -6247,6 +6417,10 @@ type ClientInterface interface {
 	// avatar, and `null` widens it to the whole account. The plan's ceilings
 	// are applied again on every edit, also to limits not sent, so the
 	// answer can show lower limits than before: read them from it.
+	// `spendCapUnlimited: true` removes the key's spend cap (a key without
+	// a cap can spend the account's whole balance, including auto
+	// top-ups); sending `spendCapMicrocredits` sets one again. Sending both
+	// is `400 invalid_api_key_request`.
 	//
 	// Any member of the account may edit a key, but adding `billing:write`
 	// takes the account's owner or an admin (`403 owner_or_admin_required`);
@@ -6265,6 +6439,10 @@ type ClientInterface interface {
 	// avatar, and `null` widens it to the whole account. The plan's ceilings
 	// are applied again on every edit, also to limits not sent, so the
 	// answer can show lower limits than before: read them from it.
+	// `spendCapUnlimited: true` removes the key's spend cap (a key without
+	// a cap can spend the account's whole balance, including auto
+	// top-ups); sending `spendCapMicrocredits` sets one again. Sending both
+	// is `400 invalid_api_key_request`.
 	//
 	// Any member of the account may edit a key, but adding `billing:write`
 	// takes the account's owner or an admin (`403 owner_or_admin_required`);
@@ -6898,14 +7076,17 @@ type ClientInterface interface {
 	//
 	// What a copy of this avatar (`POST /v1/avatars/{avatarId}/duplicate`)
 	// may bring along and where it may go: whether its knowledge may come
-	// (and how many files and facts it has) and its integrations (how
-	// many), and the accounts it may be copied into, each with why not
+	// (and how many files and facts it has), its conversation memory and its
+	// integrations (how many), and the accounts it may be copied into, each with why not
 	// when it may not and whether the knowledge may come along there
 	// (`knowledgeAllowed`). Owners and admins may copy the account's
 	// avatars into their other accounts; a plain member may too when the
 	// owner lets anyone copy the avatar, and then brings its knowledge
-	// only if the owner shares it. Integrations come along only into the
-	// source's own account; conversation memory never comes along. A signed-in user
+	// only if the owner shares it. Conversation memory (how many people it
+	// remembers) and integrations come along only when asked for and only
+	// into the source's own account; a copy made with memory then keeps its
+	// own separate memory, so conversations with either avatar after the
+	// copy don't reach the other. A signed-in user
 	// may ask about its own avatars and about another account's avatar
 	// its owner lets others copy; an API key about its own account's
 	// avatars, with that account as the only target. Any other avatar is `404 avatar_not_found`. Each target is
@@ -6948,9 +7129,9 @@ type ClientInterface interface {
 	// - **Not copied**: anything about publishing or money. The copy is
 	//   `private`, not monetized, with no sponsor pool, statement or graph
 	//   conductor; v2 takes and versions are not copied either, the copy
-	//   captures its own. Conversation memory is never copied: the copy
-	//   starts remembering no one. Integrations come along only when
-	//   asked for (`integrations`) and only within the same account.
+	//   captures its own. Integrations and conversation memory come along
+	//   only when asked for (`integrations`, `conversationMemory`) and
+	//   only within the same account.
 	// - **Engine**: `engine` is `v1` or `v2`<!-- v2pro --> or `v2hd`<!-- /v2pro -->;
 	//   absent keeps the source's. Any engine may be asked for, an older
 	//   model included (a v2<!-- v2pro --> or V2 HD<!-- /v2pro --> avatar onto v1<!-- v2pro -->, a V2 HD avatar onto v2<!-- /v2pro -->).
@@ -6996,11 +7177,19 @@ type ClientInterface interface {
 	//   and engine gates apply, for the engine the copy is made on. `knowledge` (default `true`) brings the
 	//   facts, questionnaire answers and knowledge files; another
 	//   account's avatar brings them only when its owner shares them.
-	//   `integrations` (default `false`) binds the copy to the source's
-	//   integrations, only for your own avatar copied into its own
-	//   account (`400 integrations_copy_not_allowed`); `integrationsCopy`
-	//   says whether they were `copied` (with their `count`) or `failed`.
-	//   A copy never brings another account's integrations.
+	//   `conversationMemory` (default `false`) copies in the background
+	//   what the source remembers of each person (its 1,000 most recent),
+	//   and `integrations` (default `false`) binds the copy to the
+	//   source's integrations: both only for your own avatar copied into
+	//   its own account (`400 memory_copy_not_allowed`,
+	//   `integrations_copy_not_allowed`). The copy is usable at once;
+	//   `memoryCopy` says the memory copy was queued (or `failed` to be),
+	//   and `integrationsCopy` whether the integrations were `copied`
+	//   (with their `count`) or `failed`. A copy never brings
+	//   another account's conversation memory or integrations. Copied
+	//   memory is the copy's own from then on: the two avatars remember
+	//   separately, so conversations with either one after the copy don't
+	//   reach the other.
 	//   `GET /v1/avatars/{avatarId}/copy-options` says what may come along
 	//   and where.
 	//
@@ -7042,9 +7231,9 @@ type ClientInterface interface {
 	// - **Not copied**: anything about publishing or money. The copy is
 	//   `private`, not monetized, with no sponsor pool, statement or graph
 	//   conductor; v2 takes and versions are not copied either, the copy
-	//   captures its own. Conversation memory is never copied: the copy
-	//   starts remembering no one. Integrations come along only when
-	//   asked for (`integrations`) and only within the same account.
+	//   captures its own. Integrations and conversation memory come along
+	//   only when asked for (`integrations`, `conversationMemory`) and
+	//   only within the same account.
 	// - **Engine**: `engine` is `v1` or `v2`<!-- v2pro --> or `v2hd`<!-- /v2pro -->;
 	//   absent keeps the source's. Any engine may be asked for, an older
 	//   model included (a v2<!-- v2pro --> or V2 HD<!-- /v2pro --> avatar onto v1<!-- v2pro -->, a V2 HD avatar onto v2<!-- /v2pro -->).
@@ -7090,11 +7279,19 @@ type ClientInterface interface {
 	//   and engine gates apply, for the engine the copy is made on. `knowledge` (default `true`) brings the
 	//   facts, questionnaire answers and knowledge files; another
 	//   account's avatar brings them only when its owner shares them.
-	//   `integrations` (default `false`) binds the copy to the source's
-	//   integrations, only for your own avatar copied into its own
-	//   account (`400 integrations_copy_not_allowed`); `integrationsCopy`
-	//   says whether they were `copied` (with their `count`) or `failed`.
-	//   A copy never brings another account's integrations.
+	//   `conversationMemory` (default `false`) copies in the background
+	//   what the source remembers of each person (its 1,000 most recent),
+	//   and `integrations` (default `false`) binds the copy to the
+	//   source's integrations: both only for your own avatar copied into
+	//   its own account (`400 memory_copy_not_allowed`,
+	//   `integrations_copy_not_allowed`). The copy is usable at once;
+	//   `memoryCopy` says the memory copy was queued (or `failed` to be),
+	//   and `integrationsCopy` whether the integrations were `copied`
+	//   (with their `count`) or `failed`. A copy never brings
+	//   another account's conversation memory or integrations. Copied
+	//   memory is the copy's own from then on: the two avatars remember
+	//   separately, so conversations with either one after the copy don't
+	//   reach the other.
 	//   `GET /v1/avatars/{avatarId}/copy-options` says what may come along
 	//   and where.
 	//
@@ -7926,7 +8123,18 @@ type ClientInterface interface {
 	//   good; a client that loses it starts a new session.
 	// - **Avatar**: `avatarId` is required, and the session uses that avatar's
 	//   persona and voice. An avatar without a voice is `422
-	//   avatar_has_no_voice`.
+	//   avatar_has_no_voice`, except in `render` mode, which speaks no word.
+	// - **Mode** (optional): `speech` (speech-to-speech, the default),
+	//   `render` (render-only: the agent's emotion and gesture events in,
+	//   sealed prompts out; no voice, speech recognition or reply model) or
+	//   `text` (the speech server voices your agent's text).
+	// - **Linking** (optional): `avatarSessionId` names one of your live
+	//   avatar sessions (`POST /v1/avatar_sessions`); the speech server then
+	//   seals the avatar's prompts for that session's renderer, and your
+	//   agent relays them without reading them. The avatars are not
+	//   compared. The answer echoes `mode` and `avatarSessionId` when either
+	//   was sent; no `avatarSessionId` in it means not linked, and no
+	//   prompts.
 	// - **Pinned settings**: `settings` pins `session.start` fields from your
 	//   backend, over the client's. A client `session.start` or
 	//   `session.update` that sets a pinned field is refused, naming it;
@@ -7937,7 +8145,10 @@ type ClientInterface interface {
 	// - **Billing**: by the minute from the first usage report (within 30
 	//   seconds of connecting) until the end, always to the account that owns
 	//   the avatar. A session nobody connects to costs nothing and is closed
-	//   as `failed` (`no_user_joined`).
+	//   as `failed` (`no_user_joined`). A `render` session costs nothing
+	//   (its avatar session bills the render). A session started with
+	//   `mode` or `avatarSessionId` ends at once when you end it, even while
+	//   a connection holds it, and is billed to that moment.
 	// - **Credentials**: an API key with the `sessions` scope (an
 	//   avatar-scoped key must name its avatar), or the owner's signed-in user
 	//   token where the deployment accepts one (`X-Account-Id` picks among
@@ -7962,7 +8173,18 @@ type ClientInterface interface {
 	//   good; a client that loses it starts a new session.
 	// - **Avatar**: `avatarId` is required, and the session uses that avatar's
 	//   persona and voice. An avatar without a voice is `422
-	//   avatar_has_no_voice`.
+	//   avatar_has_no_voice`, except in `render` mode, which speaks no word.
+	// - **Mode** (optional): `speech` (speech-to-speech, the default),
+	//   `render` (render-only: the agent's emotion and gesture events in,
+	//   sealed prompts out; no voice, speech recognition or reply model) or
+	//   `text` (the speech server voices your agent's text).
+	// - **Linking** (optional): `avatarSessionId` names one of your live
+	//   avatar sessions (`POST /v1/avatar_sessions`); the speech server then
+	//   seals the avatar's prompts for that session's renderer, and your
+	//   agent relays them without reading them. The avatars are not
+	//   compared. The answer echoes `mode` and `avatarSessionId` when either
+	//   was sent; no `avatarSessionId` in it means not linked, and no
+	//   prompts.
 	// - **Pinned settings**: `settings` pins `session.start` fields from your
 	//   backend, over the client's. A client `session.start` or
 	//   `session.update` that sets a pinned field is refused, naming it;
@@ -7973,7 +8195,10 @@ type ClientInterface interface {
 	// - **Billing**: by the minute from the first usage report (within 30
 	//   seconds of connecting) until the end, always to the account that owns
 	//   the avatar. A session nobody connects to costs nothing and is closed
-	//   as `failed` (`no_user_joined`).
+	//   as `failed` (`no_user_joined`). A `render` session costs nothing
+	//   (its avatar session bills the render). A session started with
+	//   `mode` or `avatarSessionId` ends at once when you end it, even while
+	//   a connection holds it, and is billed to that moment.
 	// - **Credentials**: an API key with the `sessions` scope (an
 	//   avatar-scoped key must name its avatar), or the owner's signed-in user
 	//   token where the deployment accepts one (`X-Account-Id` picks among
@@ -8313,7 +8538,11 @@ func (c *Client) ListApiKeys(ctx context.Context, reqEditors ...RequestEditorFn)
 // always included), bind it to one avatar with `avatarId` when it
 // serves one app, and set its own caps. Omitted caps take the plan's
 // maximum; a value above the plan's is lowered to it. The spend cap
-// defaults to 500 credits (50,000 microcredits) per `spendCapWindow`.
+// defaults to 500 credits (50,000 microcredits) per `spendCapWindow`;
+// set `spendCapMicrocredits` to change it, or pass `spendCapUnlimited:
+// true` for no cap. A key without a cap can spend the account's whole
+// balance, including auto top-ups. Sending both is `400
+// invalid_api_key_request`.
 //
 // Any signed-in user of the account may create keys; an API key is
 // answered `403 login_required`. Giving a key `billing:write` takes the
@@ -8345,7 +8574,11 @@ func (c *Client) CreateApiKeyWithBody(ctx context.Context, contentType string, b
 // always included), bind it to one avatar with `avatarId` when it
 // serves one app, and set its own caps. Omitted caps take the plan's
 // maximum; a value above the plan's is lowered to it. The spend cap
-// defaults to 500 credits (50,000 microcredits) per `spendCapWindow`.
+// defaults to 500 credits (50,000 microcredits) per `spendCapWindow`;
+// set `spendCapMicrocredits` to change it, or pass `spendCapUnlimited:
+// true` for no cap. A key without a cap can spend the account's whole
+// balance, including auto top-ups. Sending both is `400
+// invalid_api_key_request`.
 //
 // Any signed-in user of the account may create keys; an API key is
 // answered `403 login_required`. Giving a key `billing:write` takes the
@@ -8379,7 +8612,8 @@ func (c *Client) CreateApiKey(ctx context.Context, body CreateApiKeyJSONRequestB
 //     key set up for metered billing may also have no session cap
 //     (`maxSessionSeconds` absent) and spend fewer kinds of credit
 //     (`couponSpendable` on `GET /v1/account/balance`).
-//     `spendCap.enforced` is false when the cap is not applied;
+//     `spendCap.enforced` is false when the cap is not applied (no cap on
+//     the key, an unlimited plan, or billing switched off);
 //     `limitMicrocredits` and `remainingMicrocredits` are absent when the
 //     key has no cap, and `windowResetsAt` for a lifetime cap (`window:
 //     total`).
@@ -8428,6 +8662,10 @@ func (c *Client) RevokeApiKey(ctx context.Context, apiKeyId ApiKeyIdPath, reqEdi
 // avatar, and `null` widens it to the whole account. The plan's ceilings
 // are applied again on every edit, also to limits not sent, so the
 // answer can show lower limits than before: read them from it.
+// `spendCapUnlimited: true` removes the key's spend cap (a key without
+// a cap can spend the account's whole balance, including auto
+// top-ups); sending `spendCapMicrocredits` sets one again. Sending both
+// is `400 invalid_api_key_request`.
 //
 // Any member of the account may edit a key, but adding `billing:write`
 // takes the account's owner or an admin (`403 owner_or_admin_required`);
@@ -8456,6 +8694,10 @@ func (c *Client) UpdateApiKeyWithBody(ctx context.Context, apiKeyId ApiKeyIdPath
 // avatar, and `null` widens it to the whole account. The plan's ceilings
 // are applied again on every edit, also to limits not sent, so the
 // answer can show lower limits than before: read them from it.
+// `spendCapUnlimited: true` removes the key's spend cap (a key without
+// a cap can spend the account's whole balance, including auto
+// top-ups); sending `spendCapMicrocredits` sets one again. Sending both
+// is `400 invalid_api_key_request`.
 //
 // Any member of the account may edit a key, but adding `billing:write`
 // takes the account's owner or an admin (`403 owner_or_admin_required`);
@@ -9317,14 +9559,17 @@ func (c *Client) SetAvatarConductor(ctx context.Context, avatarId AvatarIdPath, 
 //
 // What a copy of this avatar (`POST /v1/avatars/{avatarId}/duplicate`)
 // may bring along and where it may go: whether its knowledge may come
-// (and how many files and facts it has) and its integrations (how
-// many), and the accounts it may be copied into, each with why not
+// (and how many files and facts it has), its conversation memory and its
+// integrations (how many), and the accounts it may be copied into, each with why not
 // when it may not and whether the knowledge may come along there
 // (`knowledgeAllowed`). Owners and admins may copy the account's
 // avatars into their other accounts; a plain member may too when the
 // owner lets anyone copy the avatar, and then brings its knowledge
-// only if the owner shares it. Integrations come along only into the
-// source's own account; conversation memory never comes along. A signed-in user
+// only if the owner shares it. Conversation memory (how many people it
+// remembers) and integrations come along only when asked for and only
+// into the source's own account; a copy made with memory then keeps its
+// own separate memory, so conversations with either avatar after the
+// copy don't reach the other. A signed-in user
 // may ask about its own avatars and about another account's avatar
 // its owner lets others copy; an API key about its own account's
 // avatars, with that account as the only target. Any other avatar is `404 avatar_not_found`. Each target is
@@ -9377,9 +9622,9 @@ func (c *Client) GetAvatarCopyOptions(ctx context.Context, avatarId AvatarIdPath
 //   - **Not copied**: anything about publishing or money. The copy is
 //     `private`, not monetized, with no sponsor pool, statement or graph
 //     conductor; v2 takes and versions are not copied either, the copy
-//     captures its own. Conversation memory is never copied: the copy
-//     starts remembering no one. Integrations come along only when
-//     asked for (`integrations`) and only within the same account.
+//     captures its own. Integrations and conversation memory come along
+//     only when asked for (`integrations`, `conversationMemory`) and
+//     only within the same account.
 //   - **Engine**: `engine` is `v1` or `v2`<!-- v2pro --> or `v2hd`<!-- /v2pro -->;
 //     absent keeps the source's. Any engine may be asked for, an older
 //     model included (a v2<!-- v2pro --> or V2 HD<!-- /v2pro --> avatar onto v1<!-- v2pro -->, a V2 HD avatar onto v2<!-- /v2pro -->).
@@ -9425,11 +9670,19 @@ func (c *Client) GetAvatarCopyOptions(ctx context.Context, avatarId AvatarIdPath
 //     and engine gates apply, for the engine the copy is made on. `knowledge` (default `true`) brings the
 //     facts, questionnaire answers and knowledge files; another
 //     account's avatar brings them only when its owner shares them.
-//     `integrations` (default `false`) binds the copy to the source's
-//     integrations, only for your own avatar copied into its own
-//     account (`400 integrations_copy_not_allowed`); `integrationsCopy`
-//     says whether they were `copied` (with their `count`) or `failed`.
-//     A copy never brings another account's integrations.
+//     `conversationMemory` (default `false`) copies in the background
+//     what the source remembers of each person (its 1,000 most recent),
+//     and `integrations` (default `false`) binds the copy to the
+//     source's integrations: both only for your own avatar copied into
+//     its own account (`400 memory_copy_not_allowed`,
+//     `integrations_copy_not_allowed`). The copy is usable at once;
+//     `memoryCopy` says the memory copy was queued (or `failed` to be),
+//     and `integrationsCopy` whether the integrations were `copied`
+//     (with their `count`) or `failed`. A copy never brings
+//     another account's conversation memory or integrations. Copied
+//     memory is the copy's own from then on: the two avatars remember
+//     separately, so conversations with either one after the copy don't
+//     reach the other.
 //     `GET /v1/avatars/{avatarId}/copy-options` says what may come along
 //     and where.
 //
@@ -9481,9 +9734,9 @@ func (c *Client) DuplicateAvatarWithBody(ctx context.Context, avatarId AvatarIdP
 //   - **Not copied**: anything about publishing or money. The copy is
 //     `private`, not monetized, with no sponsor pool, statement or graph
 //     conductor; v2 takes and versions are not copied either, the copy
-//     captures its own. Conversation memory is never copied: the copy
-//     starts remembering no one. Integrations come along only when
-//     asked for (`integrations`) and only within the same account.
+//     captures its own. Integrations and conversation memory come along
+//     only when asked for (`integrations`, `conversationMemory`) and
+//     only within the same account.
 //   - **Engine**: `engine` is `v1` or `v2`<!-- v2pro --> or `v2hd`<!-- /v2pro -->;
 //     absent keeps the source's. Any engine may be asked for, an older
 //     model included (a v2<!-- v2pro --> or V2 HD<!-- /v2pro --> avatar onto v1<!-- v2pro -->, a V2 HD avatar onto v2<!-- /v2pro -->).
@@ -9529,11 +9782,19 @@ func (c *Client) DuplicateAvatarWithBody(ctx context.Context, avatarId AvatarIdP
 //     and engine gates apply, for the engine the copy is made on. `knowledge` (default `true`) brings the
 //     facts, questionnaire answers and knowledge files; another
 //     account's avatar brings them only when its owner shares them.
-//     `integrations` (default `false`) binds the copy to the source's
-//     integrations, only for your own avatar copied into its own
-//     account (`400 integrations_copy_not_allowed`); `integrationsCopy`
-//     says whether they were `copied` (with their `count`) or `failed`.
-//     A copy never brings another account's integrations.
+//     `conversationMemory` (default `false`) copies in the background
+//     what the source remembers of each person (its 1,000 most recent),
+//     and `integrations` (default `false`) binds the copy to the
+//     source's integrations: both only for your own avatar copied into
+//     its own account (`400 memory_copy_not_allowed`,
+//     `integrations_copy_not_allowed`). The copy is usable at once;
+//     `memoryCopy` says the memory copy was queued (or `failed` to be),
+//     and `integrationsCopy` whether the integrations were `copied`
+//     (with their `count`) or `failed`. A copy never brings
+//     another account's conversation memory or integrations. Copied
+//     memory is the copy's own from then on: the two avatars remember
+//     separately, so conversations with either one after the copy don't
+//     reach the other.
 //     `GET /v1/avatars/{avatarId}/copy-options` says what may come along
 //     and where.
 //
@@ -10713,7 +10974,18 @@ func (c *Client) StartEmbedSession(ctx context.Context, body StartEmbedSessionJS
 //     good; a client that loses it starts a new session.
 //   - **Avatar**: `avatarId` is required, and the session uses that avatar's
 //     persona and voice. An avatar without a voice is `422
-//     avatar_has_no_voice`.
+//     avatar_has_no_voice`, except in `render` mode, which speaks no word.
+//   - **Mode** (optional): `speech` (speech-to-speech, the default),
+//     `render` (render-only: the agent's emotion and gesture events in,
+//     sealed prompts out; no voice, speech recognition or reply model) or
+//     `text` (the speech server voices your agent's text).
+//   - **Linking** (optional): `avatarSessionId` names one of your live
+//     avatar sessions (`POST /v1/avatar_sessions`); the speech server then
+//     seals the avatar's prompts for that session's renderer, and your
+//     agent relays them without reading them. The avatars are not
+//     compared. The answer echoes `mode` and `avatarSessionId` when either
+//     was sent; no `avatarSessionId` in it means not linked, and no
+//     prompts.
 //   - **Pinned settings**: `settings` pins `session.start` fields from your
 //     backend, over the client's. A client `session.start` or
 //     `session.update` that sets a pinned field is refused, naming it;
@@ -10724,7 +10996,10 @@ func (c *Client) StartEmbedSession(ctx context.Context, body StartEmbedSessionJS
 //   - **Billing**: by the minute from the first usage report (within 30
 //     seconds of connecting) until the end, always to the account that owns
 //     the avatar. A session nobody connects to costs nothing and is closed
-//     as `failed` (`no_user_joined`).
+//     as `failed` (`no_user_joined`). A `render` session costs nothing
+//     (its avatar session bills the render). A session started with
+//     `mode` or `avatarSessionId` ends at once when you end it, even while
+//     a connection holds it, and is billed to that moment.
 //   - **Credentials**: an API key with the `sessions` scope (an
 //     avatar-scoped key must name its avatar), or the owner's signed-in user
 //     token where the deployment accepts one (`X-Account-Id` picks among
@@ -10759,7 +11034,18 @@ func (c *Client) CreateSpeechSessionWithBody(ctx context.Context, contentType st
 //     good; a client that loses it starts a new session.
 //   - **Avatar**: `avatarId` is required, and the session uses that avatar's
 //     persona and voice. An avatar without a voice is `422
-//     avatar_has_no_voice`.
+//     avatar_has_no_voice`, except in `render` mode, which speaks no word.
+//   - **Mode** (optional): `speech` (speech-to-speech, the default),
+//     `render` (render-only: the agent's emotion and gesture events in,
+//     sealed prompts out; no voice, speech recognition or reply model) or
+//     `text` (the speech server voices your agent's text).
+//   - **Linking** (optional): `avatarSessionId` names one of your live
+//     avatar sessions (`POST /v1/avatar_sessions`); the speech server then
+//     seals the avatar's prompts for that session's renderer, and your
+//     agent relays them without reading them. The avatars are not
+//     compared. The answer echoes `mode` and `avatarSessionId` when either
+//     was sent; no `avatarSessionId` in it means not linked, and no
+//     prompts.
 //   - **Pinned settings**: `settings` pins `session.start` fields from your
 //     backend, over the client's. A client `session.start` or
 //     `session.update` that sets a pinned field is refused, naming it;
@@ -10770,7 +11056,10 @@ func (c *Client) CreateSpeechSessionWithBody(ctx context.Context, contentType st
 //   - **Billing**: by the minute from the first usage report (within 30
 //     seconds of connecting) until the end, always to the account that owns
 //     the avatar. A session nobody connects to costs nothing and is closed
-//     as `failed` (`no_user_joined`).
+//     as `failed` (`no_user_joined`). A `render` session costs nothing
+//     (its avatar session bills the render). A session started with
+//     `mode` or `avatarSessionId` ends at once when you end it, even while
+//     a connection holds it, and is billed to that moment.
 //   - **Credentials**: an API key with the `sessions` scope (an
 //     avatar-scoped key must name its avatar), or the owner's signed-in user
 //     token where the deployment accepts one (`X-Account-Id` picks among
@@ -13686,7 +13975,11 @@ type ClientWithResponsesInterface interface {
 	// always included), bind it to one avatar with `avatarId` when it
 	// serves one app, and set its own caps. Omitted caps take the plan's
 	// maximum; a value above the plan's is lowered to it. The spend cap
-	// defaults to 500 credits (50,000 microcredits) per `spendCapWindow`.
+	// defaults to 500 credits (50,000 microcredits) per `spendCapWindow`;
+	// set `spendCapMicrocredits` to change it, or pass `spendCapUnlimited:
+	// true` for no cap. A key without a cap can spend the account's whole
+	// balance, including auto top-ups. Sending both is `400
+	// invalid_api_key_request`.
 	//
 	// Any signed-in user of the account may create keys; an API key is
 	// answered `403 login_required`. Giving a key `billing:write` takes the
@@ -13708,7 +14001,11 @@ type ClientWithResponsesInterface interface {
 	// always included), bind it to one avatar with `avatarId` when it
 	// serves one app, and set its own caps. Omitted caps take the plan's
 	// maximum; a value above the plan's is lowered to it. The spend cap
-	// defaults to 500 credits (50,000 microcredits) per `spendCapWindow`.
+	// defaults to 500 credits (50,000 microcredits) per `spendCapWindow`;
+	// set `spendCapMicrocredits` to change it, or pass `spendCapUnlimited:
+	// true` for no cap. A key without a cap can spend the account's whole
+	// balance, including auto top-ups. Sending both is `400
+	// invalid_api_key_request`.
 	//
 	// Any signed-in user of the account may create keys; an API key is
 	// answered `403 login_required`. Giving a key `billing:write` takes the
@@ -13732,7 +14029,8 @@ type ClientWithResponsesInterface interface {
 	//   key set up for metered billing may also have no session cap
 	//   (`maxSessionSeconds` absent) and spend fewer kinds of credit
 	//   (`couponSpendable` on `GET /v1/account/balance`).
-	//   `spendCap.enforced` is false when the cap is not applied;
+	//   `spendCap.enforced` is false when the cap is not applied (no cap on
+	//   the key, an unlimited plan, or billing switched off);
 	//   `limitMicrocredits` and `remainingMicrocredits` are absent when the
 	//   key has no cap, and `windowResetsAt` for a lifetime cap (`window:
 	//   total`).
@@ -13765,6 +14063,10 @@ type ClientWithResponsesInterface interface {
 	// avatar, and `null` widens it to the whole account. The plan's ceilings
 	// are applied again on every edit, also to limits not sent, so the
 	// answer can show lower limits than before: read them from it.
+	// `spendCapUnlimited: true` removes the key's spend cap (a key without
+	// a cap can spend the account's whole balance, including auto
+	// top-ups); sending `spendCapMicrocredits` sets one again. Sending both
+	// is `400 invalid_api_key_request`.
 	//
 	// Any member of the account may edit a key, but adding `billing:write`
 	// takes the account's owner or an admin (`403 owner_or_admin_required`);
@@ -13783,6 +14085,10 @@ type ClientWithResponsesInterface interface {
 	// avatar, and `null` widens it to the whole account. The plan's ceilings
 	// are applied again on every edit, also to limits not sent, so the
 	// answer can show lower limits than before: read them from it.
+	// `spendCapUnlimited: true` removes the key's spend cap (a key without
+	// a cap can spend the account's whole balance, including auto
+	// top-ups); sending `spendCapMicrocredits` sets one again. Sending both
+	// is `400 invalid_api_key_request`.
 	//
 	// Any member of the account may edit a key, but adding `billing:write`
 	// takes the account's owner or an admin (`403 owner_or_admin_required`);
@@ -14436,14 +14742,17 @@ type ClientWithResponsesInterface interface {
 	//
 	// What a copy of this avatar (`POST /v1/avatars/{avatarId}/duplicate`)
 	// may bring along and where it may go: whether its knowledge may come
-	// (and how many files and facts it has) and its integrations (how
-	// many), and the accounts it may be copied into, each with why not
+	// (and how many files and facts it has), its conversation memory and its
+	// integrations (how many), and the accounts it may be copied into, each with why not
 	// when it may not and whether the knowledge may come along there
 	// (`knowledgeAllowed`). Owners and admins may copy the account's
 	// avatars into their other accounts; a plain member may too when the
 	// owner lets anyone copy the avatar, and then brings its knowledge
-	// only if the owner shares it. Integrations come along only into the
-	// source's own account; conversation memory never comes along. A signed-in user
+	// only if the owner shares it. Conversation memory (how many people it
+	// remembers) and integrations come along only when asked for and only
+	// into the source's own account; a copy made with memory then keeps its
+	// own separate memory, so conversations with either avatar after the
+	// copy don't reach the other. A signed-in user
 	// may ask about its own avatars and about another account's avatar
 	// its owner lets others copy; an API key about its own account's
 	// avatars, with that account as the only target. Any other avatar is `404 avatar_not_found`. Each target is
@@ -14488,9 +14797,9 @@ type ClientWithResponsesInterface interface {
 	// - **Not copied**: anything about publishing or money. The copy is
 	//   `private`, not monetized, with no sponsor pool, statement or graph
 	//   conductor; v2 takes and versions are not copied either, the copy
-	//   captures its own. Conversation memory is never copied: the copy
-	//   starts remembering no one. Integrations come along only when
-	//   asked for (`integrations`) and only within the same account.
+	//   captures its own. Integrations and conversation memory come along
+	//   only when asked for (`integrations`, `conversationMemory`) and
+	//   only within the same account.
 	// - **Engine**: `engine` is `v1` or `v2`<!-- v2pro --> or `v2hd`<!-- /v2pro -->;
 	//   absent keeps the source's. Any engine may be asked for, an older
 	//   model included (a v2<!-- v2pro --> or V2 HD<!-- /v2pro --> avatar onto v1<!-- v2pro -->, a V2 HD avatar onto v2<!-- /v2pro -->).
@@ -14536,11 +14845,19 @@ type ClientWithResponsesInterface interface {
 	//   and engine gates apply, for the engine the copy is made on. `knowledge` (default `true`) brings the
 	//   facts, questionnaire answers and knowledge files; another
 	//   account's avatar brings them only when its owner shares them.
-	//   `integrations` (default `false`) binds the copy to the source's
-	//   integrations, only for your own avatar copied into its own
-	//   account (`400 integrations_copy_not_allowed`); `integrationsCopy`
-	//   says whether they were `copied` (with their `count`) or `failed`.
-	//   A copy never brings another account's integrations.
+	//   `conversationMemory` (default `false`) copies in the background
+	//   what the source remembers of each person (its 1,000 most recent),
+	//   and `integrations` (default `false`) binds the copy to the
+	//   source's integrations: both only for your own avatar copied into
+	//   its own account (`400 memory_copy_not_allowed`,
+	//   `integrations_copy_not_allowed`). The copy is usable at once;
+	//   `memoryCopy` says the memory copy was queued (or `failed` to be),
+	//   and `integrationsCopy` whether the integrations were `copied`
+	//   (with their `count`) or `failed`. A copy never brings
+	//   another account's conversation memory or integrations. Copied
+	//   memory is the copy's own from then on: the two avatars remember
+	//   separately, so conversations with either one after the copy don't
+	//   reach the other.
 	//   `GET /v1/avatars/{avatarId}/copy-options` says what may come along
 	//   and where.
 	//
@@ -14582,9 +14899,9 @@ type ClientWithResponsesInterface interface {
 	// - **Not copied**: anything about publishing or money. The copy is
 	//   `private`, not monetized, with no sponsor pool, statement or graph
 	//   conductor; v2 takes and versions are not copied either, the copy
-	//   captures its own. Conversation memory is never copied: the copy
-	//   starts remembering no one. Integrations come along only when
-	//   asked for (`integrations`) and only within the same account.
+	//   captures its own. Integrations and conversation memory come along
+	//   only when asked for (`integrations`, `conversationMemory`) and
+	//   only within the same account.
 	// - **Engine**: `engine` is `v1` or `v2`<!-- v2pro --> or `v2hd`<!-- /v2pro -->;
 	//   absent keeps the source's. Any engine may be asked for, an older
 	//   model included (a v2<!-- v2pro --> or V2 HD<!-- /v2pro --> avatar onto v1<!-- v2pro -->, a V2 HD avatar onto v2<!-- /v2pro -->).
@@ -14630,11 +14947,19 @@ type ClientWithResponsesInterface interface {
 	//   and engine gates apply, for the engine the copy is made on. `knowledge` (default `true`) brings the
 	//   facts, questionnaire answers and knowledge files; another
 	//   account's avatar brings them only when its owner shares them.
-	//   `integrations` (default `false`) binds the copy to the source's
-	//   integrations, only for your own avatar copied into its own
-	//   account (`400 integrations_copy_not_allowed`); `integrationsCopy`
-	//   says whether they were `copied` (with their `count`) or `failed`.
-	//   A copy never brings another account's integrations.
+	//   `conversationMemory` (default `false`) copies in the background
+	//   what the source remembers of each person (its 1,000 most recent),
+	//   and `integrations` (default `false`) binds the copy to the
+	//   source's integrations: both only for your own avatar copied into
+	//   its own account (`400 memory_copy_not_allowed`,
+	//   `integrations_copy_not_allowed`). The copy is usable at once;
+	//   `memoryCopy` says the memory copy was queued (or `failed` to be),
+	//   and `integrationsCopy` whether the integrations were `copied`
+	//   (with their `count`) or `failed`. A copy never brings
+	//   another account's conversation memory or integrations. Copied
+	//   memory is the copy's own from then on: the two avatars remember
+	//   separately, so conversations with either one after the copy don't
+	//   reach the other.
 	//   `GET /v1/avatars/{avatarId}/copy-options` says what may come along
 	//   and where.
 	//
@@ -15486,7 +15811,18 @@ type ClientWithResponsesInterface interface {
 	//   good; a client that loses it starts a new session.
 	// - **Avatar**: `avatarId` is required, and the session uses that avatar's
 	//   persona and voice. An avatar without a voice is `422
-	//   avatar_has_no_voice`.
+	//   avatar_has_no_voice`, except in `render` mode, which speaks no word.
+	// - **Mode** (optional): `speech` (speech-to-speech, the default),
+	//   `render` (render-only: the agent's emotion and gesture events in,
+	//   sealed prompts out; no voice, speech recognition or reply model) or
+	//   `text` (the speech server voices your agent's text).
+	// - **Linking** (optional): `avatarSessionId` names one of your live
+	//   avatar sessions (`POST /v1/avatar_sessions`); the speech server then
+	//   seals the avatar's prompts for that session's renderer, and your
+	//   agent relays them without reading them. The avatars are not
+	//   compared. The answer echoes `mode` and `avatarSessionId` when either
+	//   was sent; no `avatarSessionId` in it means not linked, and no
+	//   prompts.
 	// - **Pinned settings**: `settings` pins `session.start` fields from your
 	//   backend, over the client's. A client `session.start` or
 	//   `session.update` that sets a pinned field is refused, naming it;
@@ -15497,7 +15833,10 @@ type ClientWithResponsesInterface interface {
 	// - **Billing**: by the minute from the first usage report (within 30
 	//   seconds of connecting) until the end, always to the account that owns
 	//   the avatar. A session nobody connects to costs nothing and is closed
-	//   as `failed` (`no_user_joined`).
+	//   as `failed` (`no_user_joined`). A `render` session costs nothing
+	//   (its avatar session bills the render). A session started with
+	//   `mode` or `avatarSessionId` ends at once when you end it, even while
+	//   a connection holds it, and is billed to that moment.
 	// - **Credentials**: an API key with the `sessions` scope (an
 	//   avatar-scoped key must name its avatar), or the owner's signed-in user
 	//   token where the deployment accepts one (`X-Account-Id` picks among
@@ -15522,7 +15861,18 @@ type ClientWithResponsesInterface interface {
 	//   good; a client that loses it starts a new session.
 	// - **Avatar**: `avatarId` is required, and the session uses that avatar's
 	//   persona and voice. An avatar without a voice is `422
-	//   avatar_has_no_voice`.
+	//   avatar_has_no_voice`, except in `render` mode, which speaks no word.
+	// - **Mode** (optional): `speech` (speech-to-speech, the default),
+	//   `render` (render-only: the agent's emotion and gesture events in,
+	//   sealed prompts out; no voice, speech recognition or reply model) or
+	//   `text` (the speech server voices your agent's text).
+	// - **Linking** (optional): `avatarSessionId` names one of your live
+	//   avatar sessions (`POST /v1/avatar_sessions`); the speech server then
+	//   seals the avatar's prompts for that session's renderer, and your
+	//   agent relays them without reading them. The avatars are not
+	//   compared. The answer echoes `mode` and `avatarSessionId` when either
+	//   was sent; no `avatarSessionId` in it means not linked, and no
+	//   prompts.
 	// - **Pinned settings**: `settings` pins `session.start` fields from your
 	//   backend, over the client's. A client `session.start` or
 	//   `session.update` that sets a pinned field is refused, naming it;
@@ -15533,7 +15883,10 @@ type ClientWithResponsesInterface interface {
 	// - **Billing**: by the minute from the first usage report (within 30
 	//   seconds of connecting) until the end, always to the account that owns
 	//   the avatar. A session nobody connects to costs nothing and is closed
-	//   as `failed` (`no_user_joined`).
+	//   as `failed` (`no_user_joined`). A `render` session costs nothing
+	//   (its avatar session bills the render). A session started with
+	//   `mode` or `avatarSessionId` ends at once when you end it, even while
+	//   a connection holds it, and is billed to that moment.
 	// - **Credentials**: an API key with the `sessions` scope (an
 	//   avatar-scoped key must name its avatar), or the owner's signed-in user
 	//   token where the deployment accepts one (`X-Account-Id` picks among
@@ -18791,8 +19144,10 @@ type CreateSpeechSessionResponse struct {
 	JSON402 *PaymentRequiredResponse
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ApiErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ApiErrorResponse
 	// JSON409 the response for an HTTP 409 `application/json` response
-	JSON409 *AccountAmbiguous
+	JSON409 *ApiErrorResponse
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *CreateSpeechSession422JSONResponseBody
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -18814,8 +19169,13 @@ func (r CreateSpeechSessionResponse) GetJSON403() *ApiErrorResponse {
 	return r.JSON403
 }
 
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateSpeechSessionResponse) GetJSON404() *ApiErrorResponse {
+	return r.JSON404
+}
+
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r CreateSpeechSessionResponse) GetJSON409() *AccountAmbiguous {
+func (r CreateSpeechSessionResponse) GetJSON409() *ApiErrorResponse {
 	return r.JSON409
 }
 
@@ -19323,7 +19683,11 @@ func (c *ClientWithResponses) ListApiKeysWithResponse(ctx context.Context, reqEd
 // always included), bind it to one avatar with `avatarId` when it
 // serves one app, and set its own caps. Omitted caps take the plan's
 // maximum; a value above the plan's is lowered to it. The spend cap
-// defaults to 500 credits (50,000 microcredits) per `spendCapWindow`.
+// defaults to 500 credits (50,000 microcredits) per `spendCapWindow`;
+// set `spendCapMicrocredits` to change it, or pass `spendCapUnlimited:
+// true` for no cap. A key without a cap can spend the account's whole
+// balance, including auto top-ups. Sending both is `400
+// invalid_api_key_request`.
 //
 // Any signed-in user of the account may create keys; an API key is
 // answered `403 login_required`. Giving a key `billing:write` takes the
@@ -19351,7 +19715,11 @@ func (c *ClientWithResponses) CreateApiKeyWithBodyWithResponse(ctx context.Conte
 // always included), bind it to one avatar with `avatarId` when it
 // serves one app, and set its own caps. Omitted caps take the plan's
 // maximum; a value above the plan's is lowered to it. The spend cap
-// defaults to 500 credits (50,000 microcredits) per `spendCapWindow`.
+// defaults to 500 credits (50,000 microcredits) per `spendCapWindow`;
+// set `spendCapMicrocredits` to change it, or pass `spendCapUnlimited:
+// true` for no cap. A key without a cap can spend the account's whole
+// balance, including auto top-ups. Sending both is `400
+// invalid_api_key_request`.
 //
 // Any signed-in user of the account may create keys; an API key is
 // answered `403 login_required`. Giving a key `billing:write` takes the
@@ -19381,7 +19749,8 @@ func (c *ClientWithResponses) CreateApiKeyWithResponse(ctx context.Context, body
 //     key set up for metered billing may also have no session cap
 //     (`maxSessionSeconds` absent) and spend fewer kinds of credit
 //     (`couponSpendable` on `GET /v1/account/balance`).
-//     `spendCap.enforced` is false when the cap is not applied;
+//     `spendCap.enforced` is false when the cap is not applied (no cap on
+//     the key, an unlimited plan, or billing switched off);
 //     `limitMicrocredits` and `remainingMicrocredits` are absent when the
 //     key has no cap, and `windowResetsAt` for a lifetime cap (`window:
 //     total`).
@@ -19426,6 +19795,10 @@ func (c *ClientWithResponses) RevokeApiKeyWithResponse(ctx context.Context, apiK
 // avatar, and `null` widens it to the whole account. The plan's ceilings
 // are applied again on every edit, also to limits not sent, so the
 // answer can show lower limits than before: read them from it.
+// `spendCapUnlimited: true` removes the key's spend cap (a key without
+// a cap can spend the account's whole balance, including auto
+// top-ups); sending `spendCapMicrocredits` sets one again. Sending both
+// is `400 invalid_api_key_request`.
 //
 // Any member of the account may edit a key, but adding `billing:write`
 // takes the account's owner or an admin (`403 owner_or_admin_required`);
@@ -19450,6 +19823,10 @@ func (c *ClientWithResponses) UpdateApiKeyWithBodyWithResponse(ctx context.Conte
 // avatar, and `null` widens it to the whole account. The plan's ceilings
 // are applied again on every edit, also to limits not sent, so the
 // answer can show lower limits than before: read them from it.
+// `spendCapUnlimited: true` removes the key's spend cap (a key without
+// a cap can spend the account's whole balance, including auto
+// top-ups); sending `spendCapMicrocredits` sets one again. Sending both
+// is `400 invalid_api_key_request`.
 //
 // Any member of the account may edit a key, but adding `billing:write`
 // takes the account's owner or an admin (`403 owner_or_admin_required`);
@@ -20240,14 +20617,17 @@ func (c *ClientWithResponses) SetAvatarConductorWithResponse(ctx context.Context
 //
 // What a copy of this avatar (`POST /v1/avatars/{avatarId}/duplicate`)
 // may bring along and where it may go: whether its knowledge may come
-// (and how many files and facts it has) and its integrations (how
-// many), and the accounts it may be copied into, each with why not
+// (and how many files and facts it has), its conversation memory and its
+// integrations (how many), and the accounts it may be copied into, each with why not
 // when it may not and whether the knowledge may come along there
 // (`knowledgeAllowed`). Owners and admins may copy the account's
 // avatars into their other accounts; a plain member may too when the
 // owner lets anyone copy the avatar, and then brings its knowledge
-// only if the owner shares it. Integrations come along only into the
-// source's own account; conversation memory never comes along. A signed-in user
+// only if the owner shares it. Conversation memory (how many people it
+// remembers) and integrations come along only when asked for and only
+// into the source's own account; a copy made with memory then keeps its
+// own separate memory, so conversations with either avatar after the
+// copy don't reach the other. A signed-in user
 // may ask about its own avatars and about another account's avatar
 // its owner lets others copy; an API key about its own account's
 // avatars, with that account as the only target. Any other avatar is `404 avatar_not_found`. Each target is
@@ -20298,9 +20678,9 @@ func (c *ClientWithResponses) GetAvatarCopyOptionsWithResponse(ctx context.Conte
 //   - **Not copied**: anything about publishing or money. The copy is
 //     `private`, not monetized, with no sponsor pool, statement or graph
 //     conductor; v2 takes and versions are not copied either, the copy
-//     captures its own. Conversation memory is never copied: the copy
-//     starts remembering no one. Integrations come along only when
-//     asked for (`integrations`) and only within the same account.
+//     captures its own. Integrations and conversation memory come along
+//     only when asked for (`integrations`, `conversationMemory`) and
+//     only within the same account.
 //   - **Engine**: `engine` is `v1` or `v2`<!-- v2pro --> or `v2hd`<!-- /v2pro -->;
 //     absent keeps the source's. Any engine may be asked for, an older
 //     model included (a v2<!-- v2pro --> or V2 HD<!-- /v2pro --> avatar onto v1<!-- v2pro -->, a V2 HD avatar onto v2<!-- /v2pro -->).
@@ -20346,11 +20726,19 @@ func (c *ClientWithResponses) GetAvatarCopyOptionsWithResponse(ctx context.Conte
 //     and engine gates apply, for the engine the copy is made on. `knowledge` (default `true`) brings the
 //     facts, questionnaire answers and knowledge files; another
 //     account's avatar brings them only when its owner shares them.
-//     `integrations` (default `false`) binds the copy to the source's
-//     integrations, only for your own avatar copied into its own
-//     account (`400 integrations_copy_not_allowed`); `integrationsCopy`
-//     says whether they were `copied` (with their `count`) or `failed`.
-//     A copy never brings another account's integrations.
+//     `conversationMemory` (default `false`) copies in the background
+//     what the source remembers of each person (its 1,000 most recent),
+//     and `integrations` (default `false`) binds the copy to the
+//     source's integrations: both only for your own avatar copied into
+//     its own account (`400 memory_copy_not_allowed`,
+//     `integrations_copy_not_allowed`). The copy is usable at once;
+//     `memoryCopy` says the memory copy was queued (or `failed` to be),
+//     and `integrationsCopy` whether the integrations were `copied`
+//     (with their `count`) or `failed`. A copy never brings
+//     another account's conversation memory or integrations. Copied
+//     memory is the copy's own from then on: the two avatars remember
+//     separately, so conversations with either one after the copy don't
+//     reach the other.
 //     `GET /v1/avatars/{avatarId}/copy-options` says what may come along
 //     and where.
 //
@@ -20398,9 +20786,9 @@ func (c *ClientWithResponses) DuplicateAvatarWithBodyWithResponse(ctx context.Co
 //   - **Not copied**: anything about publishing or money. The copy is
 //     `private`, not monetized, with no sponsor pool, statement or graph
 //     conductor; v2 takes and versions are not copied either, the copy
-//     captures its own. Conversation memory is never copied: the copy
-//     starts remembering no one. Integrations come along only when
-//     asked for (`integrations`) and only within the same account.
+//     captures its own. Integrations and conversation memory come along
+//     only when asked for (`integrations`, `conversationMemory`) and
+//     only within the same account.
 //   - **Engine**: `engine` is `v1` or `v2`<!-- v2pro --> or `v2hd`<!-- /v2pro -->;
 //     absent keeps the source's. Any engine may be asked for, an older
 //     model included (a v2<!-- v2pro --> or V2 HD<!-- /v2pro --> avatar onto v1<!-- v2pro -->, a V2 HD avatar onto v2<!-- /v2pro -->).
@@ -20446,11 +20834,19 @@ func (c *ClientWithResponses) DuplicateAvatarWithBodyWithResponse(ctx context.Co
 //     and engine gates apply, for the engine the copy is made on. `knowledge` (default `true`) brings the
 //     facts, questionnaire answers and knowledge files; another
 //     account's avatar brings them only when its owner shares them.
-//     `integrations` (default `false`) binds the copy to the source's
-//     integrations, only for your own avatar copied into its own
-//     account (`400 integrations_copy_not_allowed`); `integrationsCopy`
-//     says whether they were `copied` (with their `count`) or `failed`.
-//     A copy never brings another account's integrations.
+//     `conversationMemory` (default `false`) copies in the background
+//     what the source remembers of each person (its 1,000 most recent),
+//     and `integrations` (default `false`) binds the copy to the
+//     source's integrations: both only for your own avatar copied into
+//     its own account (`400 memory_copy_not_allowed`,
+//     `integrations_copy_not_allowed`). The copy is usable at once;
+//     `memoryCopy` says the memory copy was queued (or `failed` to be),
+//     and `integrationsCopy` whether the integrations were `copied`
+//     (with their `count`) or `failed`. A copy never brings
+//     another account's conversation memory or integrations. Copied
+//     memory is the copy's own from then on: the two avatars remember
+//     separately, so conversations with either one after the copy don't
+//     reach the other.
 //     `GET /v1/avatars/{avatarId}/copy-options` says what may come along
 //     and where.
 //
@@ -21511,7 +21907,18 @@ func (c *ClientWithResponses) StartEmbedSessionWithResponse(ctx context.Context,
 //     good; a client that loses it starts a new session.
 //   - **Avatar**: `avatarId` is required, and the session uses that avatar's
 //     persona and voice. An avatar without a voice is `422
-//     avatar_has_no_voice`.
+//     avatar_has_no_voice`, except in `render` mode, which speaks no word.
+//   - **Mode** (optional): `speech` (speech-to-speech, the default),
+//     `render` (render-only: the agent's emotion and gesture events in,
+//     sealed prompts out; no voice, speech recognition or reply model) or
+//     `text` (the speech server voices your agent's text).
+//   - **Linking** (optional): `avatarSessionId` names one of your live
+//     avatar sessions (`POST /v1/avatar_sessions`); the speech server then
+//     seals the avatar's prompts for that session's renderer, and your
+//     agent relays them without reading them. The avatars are not
+//     compared. The answer echoes `mode` and `avatarSessionId` when either
+//     was sent; no `avatarSessionId` in it means not linked, and no
+//     prompts.
 //   - **Pinned settings**: `settings` pins `session.start` fields from your
 //     backend, over the client's. A client `session.start` or
 //     `session.update` that sets a pinned field is refused, naming it;
@@ -21522,7 +21929,10 @@ func (c *ClientWithResponses) StartEmbedSessionWithResponse(ctx context.Context,
 //   - **Billing**: by the minute from the first usage report (within 30
 //     seconds of connecting) until the end, always to the account that owns
 //     the avatar. A session nobody connects to costs nothing and is closed
-//     as `failed` (`no_user_joined`).
+//     as `failed` (`no_user_joined`). A `render` session costs nothing
+//     (its avatar session bills the render). A session started with
+//     `mode` or `avatarSessionId` ends at once when you end it, even while
+//     a connection holds it, and is billed to that moment.
 //   - **Credentials**: an API key with the `sessions` scope (an
 //     avatar-scoped key must name its avatar), or the owner's signed-in user
 //     token where the deployment accepts one (`X-Account-Id` picks among
@@ -21553,7 +21963,18 @@ func (c *ClientWithResponses) CreateSpeechSessionWithBodyWithResponse(ctx contex
 //     good; a client that loses it starts a new session.
 //   - **Avatar**: `avatarId` is required, and the session uses that avatar's
 //     persona and voice. An avatar without a voice is `422
-//     avatar_has_no_voice`.
+//     avatar_has_no_voice`, except in `render` mode, which speaks no word.
+//   - **Mode** (optional): `speech` (speech-to-speech, the default),
+//     `render` (render-only: the agent's emotion and gesture events in,
+//     sealed prompts out; no voice, speech recognition or reply model) or
+//     `text` (the speech server voices your agent's text).
+//   - **Linking** (optional): `avatarSessionId` names one of your live
+//     avatar sessions (`POST /v1/avatar_sessions`); the speech server then
+//     seals the avatar's prompts for that session's renderer, and your
+//     agent relays them without reading them. The avatars are not
+//     compared. The answer echoes `mode` and `avatarSessionId` when either
+//     was sent; no `avatarSessionId` in it means not linked, and no
+//     prompts.
 //   - **Pinned settings**: `settings` pins `session.start` fields from your
 //     backend, over the client's. A client `session.start` or
 //     `session.update` that sets a pinned field is refused, naming it;
@@ -21564,7 +21985,10 @@ func (c *ClientWithResponses) CreateSpeechSessionWithBodyWithResponse(ctx contex
 //   - **Billing**: by the minute from the first usage report (within 30
 //     seconds of connecting) until the end, always to the account that owns
 //     the avatar. A session nobody connects to costs nothing and is closed
-//     as `failed` (`no_user_joined`).
+//     as `failed` (`no_user_joined`). A `render` session costs nothing
+//     (its avatar session bills the render). A session started with
+//     `mode` or `avatarSessionId` ends at once when you end it, even while
+//     a connection holds it, and is billed to that moment.
 //   - **Credentials**: an API key with the `sessions` scope (an
 //     avatar-scoped key must name its avatar), or the owner's signed-in user
 //     token where the deployment accepts one (`X-Account-Id` picks among
@@ -22693,6 +23117,9 @@ func ParseUpdateAvatarResponse(rsp *http.Response) (*UpdateAvatarResponse, error
 	case rsp.StatusCode == 422:
 		break // No content-type
 
+	case rsp.StatusCode == 503:
+		break // No content-type
+
 	}
 
 	return response, nil
@@ -23712,6 +24139,9 @@ func ParseDeleteAvatarThumbnailResponse(rsp *http.Response) (*DeleteAvatarThumbn
 		}
 		response.JSON409 = &dest
 
+	case rsp.StatusCode == 503:
+		break // No content-type
+
 	}
 
 	return response, nil
@@ -23754,6 +24184,9 @@ func ParseReplaceAvatarThumbnailResponse(rsp *http.Response) (*ReplaceAvatarThum
 		break // No content-type
 
 	case rsp.StatusCode == 413:
+		break // No content-type
+
+	case rsp.StatusCode == 503:
 		break // No content-type
 
 	}
@@ -24727,8 +25160,15 @@ func ParseCreateSpeechSessionResponse(rsp *http.Response) (*CreateSpeechSessionR
 		}
 		response.JSON403 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ApiErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest AccountAmbiguous
+		var dest ApiErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

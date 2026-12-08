@@ -193,10 +193,12 @@ func (a *app) commands() *cobra.Command {
 	root.SetErr(a.err)
 	root.SetIn(a.in)
 	root.AddCommand(a.loginCmd(), a.whoamiCmd(), a.logoutCmd(), a.balanceCmd(), a.accountCmd(), a.redeemCmd(), a.keysCmd(), a.avatarsCmd(), a.speechCmd())
-	root.AddCommand(a.earningsCmd(), a.generateCmd())
+	root.AddCommand(a.earningsCmd(), a.generateCmd(), a.accountsCmd(), a.teamCmd(), a.invitesCmd())
 	for _, extra := range a.variant.Extra {
 		root.AddCommand(extra(a))
 	}
+	a.teamSetup(root)
+	a.revisionsSetup(root)
 	if a.variant.Setup != nil {
 		a.variant.Setup(a, root)
 	}

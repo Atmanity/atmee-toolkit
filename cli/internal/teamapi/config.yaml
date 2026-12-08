@@ -1,0 +1,20 @@
+package: teamapi
+generate:
+  models: true
+  client: true
+output-options:
+  include-operation-ids:
+    - listAccounts
+    - listAccountMembers
+    - listAccountInvitations
+    - inviteAccountMember
+    - resendAccountInvitation
+    - revokeAccountInvitation
+    - setAccountMemberRole
+    - removeAccountMember
+    - leaveAccount
+    - getAccountUsage
+    - listMyInvitations
+    - acceptInvitation
+    - declineInvitation
+output: teamapi.gen.go

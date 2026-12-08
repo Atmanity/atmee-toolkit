@@ -4,7 +4,7 @@ description: Make a short Atmee video clip (1 to 15 s) from a picture, or of a s
 license: Proprietary
 metadata:
   owner: Atmanity
-allowed-tools: Bash(*/scripts/media.sh *), Bash(*/scripts/update-check*), Bash(*/scripts/detect-host*), mcp__plugin_atmee_atmee-avatars__get_api_key, mcp__plugin_atmee_atmee-avatars__get_account, mcp__plugin_atmee_atmee-avatars__get_balance, mcp__plugin_atmee_atmee-avatars__list_avatars, mcp__plugin_atmee_atmee-avatars__get_avatar, mcp__plugin_atmee_atmee-avatars__create_upload, mcp__plugin_atmee_atmee-avatars__get_upload, mcp__plugin_atmee_atmee-avatars__wait_for_upload, mcp__plugin_atmee_atmee-avatars__generate_portraits, mcp__plugin_atmee_atmee-avatars__enhance_portrait, mcp__plugin_atmee_atmee-avatars__generate_clip, mcp__plugin_atmee_atmee-avatars__get_clip, mcp__plugin_atmee_atmee-avatars__delete_output, mcp__atmee__get_api_key, mcp__atmee__get_account, mcp__atmee__get_balance, mcp__atmee__list_avatars, mcp__atmee__get_avatar, mcp__atmee__create_upload, mcp__atmee__get_upload, mcp__atmee__wait_for_upload, mcp__atmee__generate_portraits, mcp__atmee__enhance_portrait, mcp__atmee__generate_clip, mcp__atmee__get_clip, mcp__atmee__delete_output
+allowed-tools: Bash(*/scripts/media.sh *), Bash(*/scripts/update-check*), Bash(*/scripts/detect-host*), mcp__plugin_atmee_atmee-avatars__get_api_key, mcp__plugin_atmee_atmee-avatars__get_account, mcp__plugin_atmee_atmee-avatars__get_balance, mcp__plugin_atmee_atmee-avatars__list_accounts, mcp__plugin_atmee_atmee-avatars__list_avatars, mcp__plugin_atmee_atmee-avatars__get_avatar, mcp__plugin_atmee_atmee-avatars__create_upload, mcp__plugin_atmee_atmee-avatars__get_upload, mcp__plugin_atmee_atmee-avatars__wait_for_upload, mcp__plugin_atmee_atmee-avatars__generate_portraits, mcp__plugin_atmee_atmee-avatars__enhance_portrait, mcp__plugin_atmee_atmee-avatars__generate_clip, mcp__plugin_atmee_atmee-avatars__get_clip, mcp__plugin_atmee_atmee-avatars__delete_output, mcp__atmee__get_api_key, mcp__atmee__get_account, mcp__atmee__get_balance, mcp__atmee__list_accounts, mcp__atmee__list_avatars, mcp__atmee__get_avatar, mcp__atmee__create_upload, mcp__atmee__get_upload, mcp__atmee__wait_for_upload, mcp__atmee__generate_portraits, mcp__atmee__enhance_portrait, mcp__atmee__generate_clip, mcp__atmee__get_clip, mcp__atmee__delete_output
 ---
 
 # Make an Atmee video
@@ -110,6 +110,11 @@ in this shape, so the creator can answer by number:
    - `account_ambiguous` (several accounts, and the server couldn't tell the
      Personal one): run setup's account question, then call again with the
      `accountId`.
+   - `plan_required` (402): the account in use is a team with no plan. Say
+     so: its owner or an admin picks one in Creator Studio. Signed in, offer
+     another of the creator's accounts (`list_accounts`); an API key's account
+     is fixed, so there is no other to offer. Never retry, and never switch
+     accounts without asking.
 
    **Two identical failures stop a retry:** the same tool with the same
    inputs failing with the same error twice. Change the input or ask the
@@ -125,6 +130,9 @@ One server does everything: `atmee-avatars` with the atmee plugin, `atmee`
 without it. When `atmee-avatars/settings.json` has an `accountId`, pass it on
 every call. Without one, calls act for the sign-in's only account, or its
 Personal one when it belongs to several.
+When `list_accounts` shows several accounts, the one to use is the creator's
+to say before the first clip (setup asks). The clip spends that account's
+credits: name the account next to the price.
 
 | Tool | Use |
 |---|---|

@@ -130,15 +130,52 @@ Where the server reports `limits.v2Unlock` (`level`, `source`, `expiresAt`, `per
 **V2 HD sizes** are the frame sizes a V2 HD avatar's `--resolution` takes on this server
 (`limits.v2ProResolutions`, 640x640 first); the example above is one server's list.
 
+## Accounts and teams
+
+```bash
+atmee accounts list [--json]                    # your Personal account and your teams: role, plan, seats; * marks the one in use
+atmee accounts use ACCOUNT | --default          # the account the commands act for (id, name or handle); no browser opens
+atmee team members [--json]                     # the people on the account, the owner first
+atmee team usage [--from DATE] [--to DATE] [--json]   # credits each member used (last 30 days by default)
+atmee team invites [--json]                     # the account's invitations waiting for an answer (owner or admin)
+atmee team invite EMAIL [--yes] [--json]        # invite someone, as a member (owner or admin)
+atmee team invite resend|revoke INVITATION_ID [--yes]
+atmee team role MEMBER member [--yes]           # make an admin a member (owner)
+atmee team remove MEMBER [--yes]                # remove a member (owner or admin)
+atmee team leave [--yes]                        # leave the account (not its owner)
+atmee invites list [--json]                     # invitations sent to you
+atmee invites accept|decline INVITATION_ID [--yes]
+```
+
+These need a signed-in user (`atmee login`): an API key belongs to its account, not to a
+person, so it can't list accounts or manage people. A login acts for the API's default
+account (your Personal one) until you pick another: `atmee accounts use` saves the pick with
+the sign-in, `ATMEE_ACCOUNT_ID` overrides it for a shell and the root `--account ID|NAME`
+for one command. `login`, `whoami` and `account` then show the account's name, your role, its
+plan and seats where the server reports them.
+
+Everyone on an account shares its credits, avatars, clips and API keys. The owner can do
+everything; admins too, except payouts and earnings and other admins; a member makes and
+edits avatars and clips and manages API keys, but not billing or other people. A team needs a
+plan: without one it is locked, and every call but managing its people answers `402
+plan_required` until its owner or an admin picks one in Creator Studio.
+
+A change (`invite`, `resend`, `revoke`, `role`, `remove`, `leave`, `accept`, `decline`) acts
+only on an account you named with `--account`, `ATMEE_ACCOUNT_ID` or `accounts use`, never on
+the default, and asks first (`remove` and `leave` ask for the account's name); `--yes`
+answers, and without a terminal it is required. `MEMBER` is a user id, username or email. An
+invitation's link is only ever emailed to the invitee. Inviting an admin, making someone an
+admin, transferring or deleting a team, plans and payouts stay in Creator Studio.
+
 ## API keys
 
 ```bash
 atmee keys list [--all] [--json]                 # the account's keys; secrets are never shown
 atmee keys create --name NAME [--scopes S,...] [--avatar AVATAR_ID] [--max-session 15m] \
-  [--max-concurrent N] [--spend-cap CREDITS] [--spend-cap-window daily|monthly|total] \
+  [--max-concurrent N] [--spend-cap CREDITS|none] [--spend-cap-window daily|monthly|total] \
   [--visitor-memory] [--out FILE [--env-var NAME]] [--json]
 atmee keys update KEY_ID [--name NAME] [--scopes S,...] [--avatar AVATAR_ID | --any-avatar] \
-  [--max-session 15m] [--max-concurrent N] [--spend-cap CREDITS] [--spend-cap-window daily|monthly|total] \
+  [--max-session 15m] [--max-concurrent N] [--spend-cap CREDITS|none] [--spend-cap-window daily|monthly|total] \
   [--visitor-memory[=false]] [--json]
 atmee keys rotate KEY_ID [--out FILE [--env-var NAME]] [--json]
 atmee keys revoke KEY_ID [--yes] [--json]
@@ -160,7 +197,14 @@ that manages keys.
   `avatars:read`, `avatars:write`, `billing:write` or `generation:write` only when the app needs them (giving a key
   `billing:write`, or rotating one that has it, takes the account's owner or an admin), bind a
   key that serves one avatar with `--avatar`, and set a spend cap. Unset caps take the
-  database's defaults (the plan is the ceiling).
+  database's defaults (the plan is the ceiling); the spend cap defaults to 500 credits a month.
+- **No spend cap**: `--spend-cap none` (or `unlimited`) creates a key without one, and on
+  `update` removes the cap; a number sets one again. A key without a cap can spend the
+  account's whole balance, auto top-ups included, so keep it for backends you trust. Its
+  limits show `no limit on spend`, and `--json` has `"spendCapMicrocredits": null`.
+- **A key past its cap** gets `402 api_key_spend_cap_reached`, whose message says how much
+  of the cap is used and when it resets; a running session ends with `endReason`
+  `api_key_spend_cap_reached` (not `balance_exhausted`: the account may still have credits).
 - **Update** changes only the flags you pass and keeps the secret. `--scopes` replaces the
   whole set, `--any-avatar` widens a bound key to the account. The plan's ceilings apply
   again on every edit, also to limits you did not pass, so read the limits from the answer.
@@ -428,6 +472,35 @@ It applies from the next session and rebuilds nothing. A v1 avatar is refused
 (`409 not_v2_avatar`); a refused graph names the field (`400 invalid_conductor` at
 `/graph/nodes/0/edges/1/weight: ...`, with the path in a bare-graph file too); `get` with
 none set is `404 conductor_not_set`.
+
+## Avatar revisions
+
+```bash
+atmee avatars revisions list AVATAR_ID [--limit N] [--before N] [--json]
+atmee avatars revisions show AVATAR_ID REVISION [--json]
+atmee avatars revisions restore AVATAR_ID REVISION --parts all|PART,... [--note TEXT] [--expected-revision N] [--yes] [--json]
+```
+
+A server without the history answers `does not keep avatar history`. Every change to what an avatar is
+configured with is a numbered revision: who made it (a member, an API key, Atmee support or
+Atmee), from where (`studio`, `api`, `mcp`, `cli`, `restore`, ...; a restore adds where it was
+made, `restore · cli`), the parts that changed and each field before and after; the first
+revision says `Created`. `list` prints them newest first (`*` marks the one the avatar is
+at now; `--before` takes the number the hint prints for the next page); `show` prints one with
+its changes, what differs from now and whether each part can be restored.
+
+`restore` brings a revision back as a new revision: nothing in the history is removed, so a
+restore is undone the same way. `--parts all` restores everything as it ran then; or name
+parts: `profile`, `persona`, `knowledge`, `sharing`, `conductor`, and `voice`, `look`,
+`preview` on v1 or `capture` (look, voice and preview line together) on v2. Billing settings
+never restore. It reads the revision first, says what will change and asks (`--yes` answers;
+without a terminal it is required). It sends `expectedRevision`, the revision the avatar was
+at when read (or `--expected-revision`), so a change made since is refused (`409
+revision_conflict`, naming who saved which revision in between when the API knows). Restoring
+what the avatar already is writes nothing (`Nothing to restore`). A part the revision says
+cannot come back (files deleted, a build that never finished, recorded before full snapshots, or the other engine's: `capture` on v1, `voice`/`look`/`preview` on v2)
+is refused before the question; the API's `422 part_not_restorable` covers a race. Persona,
+knowledge, voice and look rebuild as after any edit, at no credit cost (`Rebuilding:`).
 
 ## Earnings
 

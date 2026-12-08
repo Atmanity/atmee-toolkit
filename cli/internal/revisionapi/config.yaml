@@ -1,0 +1,10 @@
+package: revisionapi
+generate:
+  models: true
+  client: true
+output-options:
+  include-operation-ids:
+    - listAvatarRevisions
+    - getAvatarRevision
+    - restoreAvatarRevision
+output: revisionapi.gen.go

@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"testing"
+
+	"github.com/Atmanity/atmee-toolkit/cli/internal/api"
 )
 
 const profileID = "11111111-2222-4333-8444-555555555555"
@@ -314,5 +316,45 @@ func TestMonetizationShowsEligibilityAndEarnings(t *testing.T) {
 	out, _, _ = run(t, "", "avatars", "monetization", profileID, "--json")
 	if !strings.Contains(out, `"allTimeMicrocredits": 123456`) {
 		t.Fatalf("--json: %s", out)
+	}
+}
+
+// A 503 saved_incomplete is an edit that was kept: say so, and that sending
+// it again is safe, rather than a failure that lost it.
+func TestUpdateSavedIncomplete(t *testing.T) {
+	isolate(t)
+	t.Setenv("ATMEE_API_KEY", "sk_atmee_x")
+	var answer string
+	got := profileAPI(t, "", func(int) (int, string) { return 503, answer })
+	for body, wants := range map[string][]string{
+		`{"error":"saved_incomplete","message":"x","saved":true,"step":"persona"}`: {
+			"the change is saved, but", "publishing the persona to the avatar failed", "step persona", "same edit again", "safe"},
+		`{"error":"saved_incomplete","message":"x","saved":true,"step":"read_back"}`: {
+			"the change is saved, but", "reading the avatar back failed", "atmee avatars get " + profileID},
+		`{"error":"saved_incomplete","message":"x","saved":false,"step":"config"}`: {
+			"only part of the change is saved", "same edit again", "safe"},
+	} {
+		answer = body
+		_, errOut, code := run(t, "", "avatars", "update", profileID, "--greeting", "hi")
+		if code != 1 {
+			t.Errorf("%s: code %d", body, code)
+		}
+		for _, w := range wants {
+			if !strings.Contains(errOut, w) {
+				t.Errorf("%s: no %q in %s", body, w, errOut)
+			}
+		}
+		if strings.Contains(errOut, "not saved") || strings.Contains(errOut, "failed to update") {
+			t.Errorf("%s: reads as lost: %s", body, errOut)
+		}
+	}
+	if len(*got) != 3 {
+		t.Errorf("each edit is sent once: %d requests", len(*got))
+	}
+	// The thumbnail routes answer read_back the same way.
+	saved := true
+	err := explain(&api.Error{Status: 503, Code: api.CodeSavedIncomplete, Saved: &saved, Step: "read_back"}, profileID)
+	if !strings.Contains(err.Error(), "the change is saved, but") {
+		t.Errorf("thumbnail: %v", err)
 	}
 }

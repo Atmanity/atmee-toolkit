@@ -110,6 +110,83 @@ func TestKeysCreateWritesTheSecretToOut(t *testing.T) {
 	}
 }
 
+// --spend-cap none (or unlimited) asks for a key without a cap; update
+// with none removes the cap and a number sets one again. A key without a
+// cap shows "no limit" and its JSON keeps the null.
+func TestKeysSpendCapNone(t *testing.T) {
+	uncapped := strings.Replace(testKeyJSON, `"spendCapMicrocredits":5000`, `"spendCapMicrocredits":null`, 1)
+	for _, tc := range []struct {
+		args []string
+		want map[string]any
+	}{
+		{[]string{"create", "--name", "x", "--spend-cap", "none", "--out", ".env"}, map[string]any{"name": "x", "spendCapUnlimited": true}},
+		{[]string{"create", "--name", "x", "--spend-cap", "Unlimited", "--out", ".env"}, map[string]any{"name": "x", "spendCapUnlimited": true}},
+		{[]string{"update", testKeyID, "--spend-cap", "none"}, map[string]any{"spendCapUnlimited": true}},
+		{[]string{"update", testKeyID, "--spend-cap", "12.5"}, map[string]any{"spendCapMicrocredits": 1250.0}},
+	} {
+		var reqs []seen
+		home := isolate(t)
+		t.Chdir(t.TempDir())
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			raw, _ := io.ReadAll(r.Body)
+			s := seen{method: r.Method, path: r.URL.Path}
+			_ = json.Unmarshal(raw, &s.body)
+			reqs = append(reqs, s)
+			w.Header().Set("Content-Type", "application/json")
+			if r.Method == http.MethodPost {
+				w.WriteHeader(http.StatusCreated)
+				_, _ = w.Write([]byte(`{"apiKey":"` + testSecret + `","key":` + uncapped + `}`))
+				return
+			}
+			_, _ = w.Write([]byte(uncapped))
+		}))
+		t.Setenv("ATMEE_BASE_URL", srv.URL)
+		if err := (creds.Store{Dir: home}).SaveSession(creds.Session{BaseURL: srv.URL, AccessToken: "user-token", ExpiresAt: time.Now().Add(time.Hour)}); err != nil {
+			t.Fatal(err)
+		}
+		out, errOut, code := run(t, "", append([]string{"keys"}, tc.args...)...)
+		srv.Close()
+		if code != 0 || len(reqs) != 1 {
+			t.Fatalf("%v: %d %s", tc.args, code, errOut)
+		}
+		if b, w := toJSONString(reqs[0].body), toJSONString(tc.want); b != w {
+			t.Errorf("%v: sent %s, want %s", tc.args, b, w)
+		}
+		if !strings.Contains(out, "Limits      no limit on spend · sessions up to 15m0s") {
+			t.Errorf("%v: display:\n%s", tc.args, out)
+		}
+	}
+}
+
+func TestKeysListJSONKeepsANullCap(t *testing.T) {
+	home := isolate(t)
+	uncapped := strings.Replace(testKeyJSON, `"spendCapMicrocredits":5000`, `"spendCapMicrocredits":null`, 1)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"apiKeys":[` + uncapped + `]}`))
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("ATMEE_BASE_URL", srv.URL)
+	if err := (creds.Store{Dir: home}).SaveSession(creds.Session{BaseURL: srv.URL, AccessToken: "user-token", ExpiresAt: time.Now().Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	out, errOut, code := run(t, "", "keys", "list", "--json")
+	if code != 0 || !strings.Contains(out, `"spendCapMicrocredits": null`) {
+		t.Fatalf("%d %s\n%s", code, errOut, out)
+	}
+}
+
+// A 402 api_key_spend_cap_reached shows the server's message, which says
+// how much of the cap is used and when it resets.
+func TestKeysSpendCapRefusalShowsTheMessage(t *testing.T) {
+	keysServer(t, http.StatusPaymentRequired, `{"error":"api_key_spend_cap_reached","message":"This API key has used 500.00 of its 500.00 credits this month; the cap resets 2027-01-01T00:00:00Z.",`+
+		`"spendCap":{"limitMicrocredits":50000,"spentMicrocredits":50000,"remainingMicrocredits":0,"window":"monthly","windowResetsAt":"2027-01-01T00:00:00Z","enforced":true}}`)
+	_, errOut, code := run(t, "", "keys", "list")
+	if code != 1 || !strings.Contains(errOut, "402 api_key_spend_cap_reached: This API key has used 500.00 of its 500.00 credits this month; the cap resets 2027-01-01") {
+		t.Fatalf("%d %s", code, errOut)
+	}
+}
+
 func TestKeysCreateWithoutOutPrintsOnceAndWarns(t *testing.T) {
 	keysServer(t, 0, "")
 	out, errOut, code := run(t, "", "keys", "create", "--name", "x")
@@ -160,6 +237,7 @@ func TestKeysUsageErrorsSendNothing(t *testing.T) {
 		{[]string{"create", "--name", "x", "--max-concurrent", "0"}, "--max-concurrent takes 1 to 100"},
 		{[]string{"create", "--name", "x", "--spend-cap", "0"}, "--spend-cap takes a positive"},
 		{[]string{"create", "--name", "x", "--spend-cap", "0.001"}, "--spend-cap takes a positive"},
+		{[]string{"create", "--name", "x", "--spend-cap", "lots"}, "or none for no cap"},
 		{[]string{"create", "--name", "x", "--out", "/"}, "is a directory"},
 		{[]string{"rotate", testKeyID, "--out", "/no/such/dir/.env"}, "cannot be written"},
 		{[]string{"create", "--name", "x", "--spend-cap-window", "weekly"}, "daily, monthly or total"},

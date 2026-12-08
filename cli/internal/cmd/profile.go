@@ -25,6 +25,8 @@ func explain(err error, id string) error {
 	}
 	var hint string
 	switch e.Code {
+	case api.CodeSavedIncomplete:
+		return savedIncomplete(e, id)
 	case "public_requirements_missing":
 		var flags []string
 		thumb := false
@@ -79,6 +81,41 @@ func explain(err error, id string) error {
 		return err
 	}
 	return fmt.Errorf("%w\n  %s", err, hint)
+}
+
+// savedIncompleteSteps say, for a 503 saved_incomplete, what failed after
+// the save.
+var savedIncompleteSteps = map[string]string{
+	"config":    "saving the rest of the edit after its profile fields",
+	"persona":   "publishing the persona to the avatar",
+	"rebuild":   "starting the rebuild",
+	"read_back": "reading the avatar back",
+}
+
+// savedIncomplete says that an edit answered 503 saved_incomplete was kept
+// (whole, or its profile fields when saved is false) and that a step after
+// it failed: sending the same edit again finishes it and changes nothing
+// twice. It is not a refusal that lost the edit.
+func savedIncomplete(e *api.Error, id string) error {
+	// Only the steps it knows are named: the rest of the answer is not
+	// printed as is.
+	tag := fmt.Sprintf("%d %s", e.Status, e.Code)
+	what, known := savedIncompleteSteps[e.Step]
+	if known {
+		tag += ", step " + e.Step
+	} else {
+		what = "the step after saving it"
+	}
+	if e.Saved != nil && !*e.Saved {
+		return fmt.Errorf("only part of the change is saved: the profile fields of the change were written, but %s failed (%s). "+
+			"Send the same edit again to finish it: it is safe and changes nothing twice", what, tag)
+	}
+	if e.Step == "read_back" {
+		return fmt.Errorf("the change is saved, but %s failed (%s). "+
+			"See it with `atmee avatars get %s`; sending the same edit again is safe", what, tag, id)
+	}
+	return fmt.Errorf("the change is saved, but %s failed (%s). "+
+		"Send the same edit again to finish it: it is safe and changes nothing twice", what, tag)
 }
 
 func (a *app) monetizationCmd() *cobra.Command {

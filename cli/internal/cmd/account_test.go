@@ -607,3 +607,26 @@ func TestAccountV2Unlock(t *testing.T) {
 		}
 	}
 }
+
+// A key without a spend cap says so instead of a limit.
+func TestWhoamiKeyWithoutACap(t *testing.T) {
+	isolate(t)
+	t.Setenv("ATMEE_API_KEY", "sk_atmee_x")
+	base := accountAPI(t)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/v1/api_keys/current" {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"kind":"api_key","id":"k-1","accountId":"11111111-1111-4111-8111-111111111111","name":"prod backend",
+				"scopes":["sessions"],"active":true,"spendCap":{"limitMicrocredits":null,"window":"monthly","spentMicrocredits":1250,
+				"remainingMicrocredits":null,"windowResetsAt":null,"enforced":false}}`))
+			return
+		}
+		http.Redirect(w, r, base.URL+r.URL.Path, http.StatusTemporaryRedirect)
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("ATMEE_BASE_URL", srv.URL)
+	out, errOut, code := run(t, "", "whoami")
+	if code != 0 || !strings.Contains(out, "Spend cap    no limit (12.50 credits spent this month)\n") {
+		t.Fatalf("%d %s\n%s", code, errOut, out)
+	}
+}

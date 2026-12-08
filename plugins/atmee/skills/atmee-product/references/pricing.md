@@ -110,8 +110,13 @@ path, times the minutes the developer expects, against the plan's limits
 - **Per API key:** a spend cap per window (daily, monthly or total), a
   longest session, sessions at once, and optionally one avatar only. Keys
   are created in Studio → API or with `atmee keys create`; `get_api_key`
-  shows the cap, what is spent and when the window resets. A start past the
-  cap answers `402 api_key_spend_cap_reached`.
+  shows the cap, what is spent and when the window resets. A new key gets
+  a default monthly cap unless one is set; a key can also have no cap
+  (`--spend-cap none`), and then it can spend the account's whole balance,
+  auto top-ups included. A start or a generation past the cap answers
+  `402 api_key_spend_cap_reached` (its message says how much is used and
+  when it resets); a running session that reaches it ends with `endReason`
+  `api_key_spend_cap_reached`, not `balance_exhausted`.
 - **Per session:** `maxDurationSeconds`. The server grants the smallest of
   the request, the key's limit, the plan's limit and what the balance can pay
   for, and reports it as `actualDurationSeconds`.

@@ -7,6 +7,7 @@
 - What each file records
 - Commits
 - Resume
+- Undo a change on the server
 - Without a filesystem
 
 Every step is saved, so any version of the avatar can be rebuilt and nothing
@@ -124,6 +125,34 @@ draft is not applied yet:
 4. If the file says mock but the plugin now points at the real server, say the
    avatar only exists on the mock and offer to create it again on the real
    server from the latest iteration.
+
+## Undo a change on the server
+
+The server keeps the avatar's own history too: every change from Studio, the
+API, MCP or the CLI is a numbered revision, with who made it and each field
+before and after. Use it when the creator asks what changed, or to undo one.
+
+1. `list_avatar_revisions` (or `atmee avatars revisions list AVATAR_ID`)
+   shows the history, newest first, and `currentRevision`.
+2. Before a restore, read the revision with `get_avatar_revision` (`revisions
+   show`): tell the creator what will change (`differsFromNow`) and which parts
+   can come back (`restorable`). Ask before restoring.
+3. `restore_avatar_revision` with `parts` (`all`, or `persona`, `profile`,
+   `knowledge`, `sharing`, `conductor`; `voice`, `look`, `preview` on v1,
+   `capture` on v2) and `expectedRevision` set to the `currentRevision` you
+   read, so a teammate's newer change is refused (`409 revision_conflict`:
+   read the history again) instead of overwritten.
+
+- A restore is a new revision: nothing in the history is deleted, and it can
+  be undone the same way.
+- On a v2 avatar the look, voice and preview line restore together as
+  `capture`; a saved take is served again at once (`takeReused`), or a new
+  capture starts.
+- Billing settings (monetization, sponsoring) never restore. A new look turns
+  monetization off until the avatar is verified again.
+- Persona, knowledge, voice and look rebuild as after any edit
+  (`rebuilding`), at no credit cost: wait for it, then save an `update`
+  iteration file that records the restore.
 
 ## Without a filesystem
 

@@ -109,6 +109,21 @@ step 0), and go on whatever it says.
 
 ### 1. Pick the avatar
 
+First the account, when the server has `list_accounts` (`login_required`: an
+API key, whose account is fixed; go on):
+
+- the developer names one in this request: the one of theirs that matches. None
+  or several match: say which accounts the sign-in has and ask, never go on
+  with another;
+- none named: the `accountId` saved in `atmee-avatars/settings.json`, if listed;
+- none saved or listed: the only account, or with several, ask.
+
+It is `locked` (a team with no plan): stop. Say its owner or an admin picks a
+plan in Creator Studio, and offer another account. Otherwise save the id there,
+pass it on every call below, and make the key on the same
+account (`references/server.md`, Keys). An avatar missing from one account may
+be on another: never make a new one before asking.
+
 Call `list_avatars` (the atmee avatars server; run `atmee-setup` if its tools
 are missing). The app needs one that is `ready`, `readyToChat`, engine `v2`
 or `v2hd` (an Atmee V2 HD avatar, a larger v2 model: everything in

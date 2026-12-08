@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.21 (2026-12-08)
+
+
+### Features
+
+* avatar revisions in the staging CLI and skills
+* **cli:** API keys without a spend cap
+* teams and avatar history in the public CLI and skills
+
 ## 0.10.20 (2026-11-24)
 
 

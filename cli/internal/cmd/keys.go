@@ -6,6 +6,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -85,11 +86,13 @@ func (a *app) keysCreateCmd() *cobra.Command {
 		Use:   "create",
 		Short: "Create an API key; its secret is shown once (or written to --out).",
 		Long: "Create an API key for an app's backend. Keep it narrow: only the scopes the app needs (`sessions`, starting and ending " +
-			"conversations, is always included), --avatar when it serves one avatar, and a spend cap. The secret exists only in this answer: " +
+			"conversations, is always included), --avatar when it serves one avatar, and a spend cap (500 credits a month unless you pass " +
+			"--spend-cap; --spend-cap none leaves it uncapped, and then it can spend the account's whole balance). The secret exists only in this answer: " +
 			"with --out it is written to the file as " + defaultKeyVar + "=... (other lines kept, mode 0600) and never printed; without --out it " +
 			"is printed once. Never put it in a browser or a repository. " + keysNeedLogin,
 		Example: `  atmee keys create --name "stream app" --avatar AVATAR_ID --spend-cap 50 --out .env
-  atmee keys create --name builder --scopes avatars:read,avatars:write --out .env`,
+  atmee keys create --name builder --scopes avatars:read,avatars:write --out .env
+  atmee keys create --name "trusted backend" --spend-cap none --out .env`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if strings.TrimSpace(name) == "" {
@@ -129,11 +132,12 @@ func (a *app) keysUpdateCmd() *cobra.Command {
 		Use:   "update KEY_ID",
 		Short: "Change a key's name, scopes, avatar and limits; its secret stays.",
 		Long: "Change a key's name, scopes, avatar and limits; only the flags you pass change, and the secret stays. --scopes replaces the whole " +
-			"set (`sessions` is always kept). The plan's ceilings apply again on every edit, also to limits you did not pass, so the " +
+			"set (`sessions` is always kept). --spend-cap none removes the spend cap; a number sets one again. The plan's ceilings apply again on every edit, also to limits you did not pass, so the " +
 			"answer can show lower limits than before. If an edit fails partway, send it again. A revoked key answers 409 api_key_revoked. " + keysNeedLogin,
 		Example: `  atmee keys update KEY_ID --name "stream app v2" --spend-cap 100
   atmee keys update KEY_ID --scopes avatars:read,generation:write --any-avatar
-  atmee keys update KEY_ID --visitor-memory=false`,
+  atmee keys update KEY_ID --visitor-memory=false
+  atmee keys update KEY_ID --spend-cap none`,
 		Args: exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if _, err := api.ParseKeyID(args[0]); err != nil {
@@ -187,7 +191,7 @@ type keyFlags struct {
 	avatar, window string
 	maxSession     time.Duration
 	maxConcurrent  int
-	spendCap       float64
+	spendCap       string
 	visitorMemory  bool
 }
 
@@ -197,7 +201,7 @@ func (k *keyFlags) add(c *cobra.Command) {
 	f.StringVar(&k.avatar, "avatar", "", "Restrict the key to this one avatar")
 	f.DurationVar(&k.maxSession, "max-session", 0, "Longest session the key may start, e.g. 15m (default: the plan's)")
 	f.IntVar(&k.maxConcurrent, "max-concurrent", 0, "Sessions the key may run at once (default: the plan's)")
-	f.Float64Var(&k.spendCap, "spend-cap", 0, "Credits the key may spend per window (default 500)")
+	f.StringVar(&k.spendCap, "spend-cap", "", "Credits the key may spend per window (default 500; none for no cap — a key without a cap can spend the whole balance)")
 	f.StringVar(&k.window, "spend-cap-window", "", "daily, monthly (default) or total")
 	f.BoolVar(&k.visitorMemory, "visitor-memory", false, "Let the key's sessions remember a visitor across sessions (visitorId)")
 }
@@ -238,11 +242,15 @@ func (k *keyFlags) fields(cmd *cobra.Command) (map[string]any, error) {
 		out["maxConcurrentSessions"] = k.maxConcurrent
 	}
 	if f.Changed("spend-cap") {
-		microcredits := math.Round(k.spendCap * 100) // 100 microcredits = 1 credit
-		if math.IsNaN(microcredits) || microcredits < 1 || microcredits > math.MaxInt32 {
-			return nil, usagef("--spend-cap takes a positive number of credits")
+		microcredits, unlimited, err := parseSpendCap(k.spendCap)
+		if err != nil {
+			return nil, err
 		}
-		out["spendCapMicrocredits"] = int(microcredits)
+		if unlimited {
+			out["spendCapUnlimited"] = true
+		} else {
+			out["spendCapMicrocredits"] = microcredits
+		}
 	}
 	if k.window != "" {
 		if !avatarapi.ApiKeyCreateRequestSpendCapWindow(k.window).Valid() {
@@ -254,6 +262,21 @@ func (k *keyFlags) fields(cmd *cobra.Command) (map[string]any, error) {
 		out["visitorMemory"] = k.visitorMemory
 	}
 	return out, nil
+}
+
+// parseSpendCap reads --spend-cap: a positive number of credits (as
+// microcredits, 100 to a credit), or none/unlimited for no cap.
+func parseSpendCap(v string) (microcredits int, unlimited bool, err error) {
+	switch strings.ToLower(strings.TrimSpace(v)) {
+	case "none", "unlimited":
+		return 0, true, nil
+	}
+	n, perr := strconv.ParseFloat(strings.TrimSpace(v), 64)
+	m := math.Round(n * 100)
+	if perr != nil || math.IsNaN(m) || m < 1 || m > math.MaxInt32 {
+		return 0, false, usagef("--spend-cap takes a positive number of credits, or none for no cap")
+	}
+	return int(m), false, nil
 }
 
 func (a *app) keysRotateCmd() *cobra.Command {
@@ -405,8 +428,11 @@ func (a *app) printKey(k api.Key) {
 	if k.MaxSessionSeconds != nil {
 		length = (time.Duration(*k.MaxSessionSeconds) * time.Second).String()
 	}
-	a.printf("  Limits      %s credits %s · sessions up to %s · %d at once\n", credits(int64(k.SpendCapMicrocredits)), window,
-		length, k.MaxConcurrentSessions)
+	spend := "no limit on spend"
+	if k.SpendCapMicrocredits != nil {
+		spend = credits(int64(*k.SpendCapMicrocredits)) + " credits " + window
+	}
+	a.printf("  Limits      %s · sessions up to %s · %d at once\n", spend, length, k.MaxConcurrentSessions)
 	used := "never used"
 	if k.LastUsedAt != nil {
 		used = "last used " + day(*k.LastUsedAt)

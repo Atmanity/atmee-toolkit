@@ -4,6 +4,7 @@
 
 - Who is in the room
 - Joining
+- Camera
 - Topics
 - `atmee.app` messages
 - Tools: `atmee.tool`
@@ -14,15 +15,16 @@
 - Ending
 
 The page joins the session's LiveKit room as the user, with `livekit-client`
-2.x. `templates/avatar-room.js` does everything below; read this to port it,
-to change it, or when something seems ignored.
+2.x. Use `templates/avatar-room.js` to join the room and handle the app's
+room messages. Add camera controls if the app uses them.
 
 ## Who is in the room
 
 - **You**, the user: the participant the agent listens to.
-- **The agent** (`lk.agent.name` attribute): the conversation itself; it
-  publishes no tracks. Its `lk.agent.state` attribute is not a usable signal:
-  it stayed `speaking` through a whole test session.
+- **The agent** (`lk.agent.name` attribute): the conversation itself. In a
+  voice-only session it may also publish the avatar's audio. Use the
+  room's active speakers to track when the avatar is talking. We saw
+  `lk.agent.state` stay at `speaking` for a whole session.
 - **The renderer**: the avatar's audio and video, published on the agent's
   behalf. Attach its tracks to a `<video>` and an `<audio>` element.
 
@@ -38,8 +40,8 @@ it (the starter's `agentIn`).
    allow sound (Safari): LiveKit's `AudioPlaybackStatusChanged` fires and
    `room.canPlaybackAudio` is false, so show a "tap to hear" button that calls
    `room.startAudio()` (the starter's `onAudioBlocked`).
-2. Publish the microphone, or for a typing-only app a silent audio track (how
-   the starter and the demo apps ran typing-only sessions).
+2. Publish the microphone, or for a typing-only app a silent audio track
+   with `dtx: false`, as the starter does.
 3. **The avatar has arrived when it can talk:** its audio track is subscribed,
    or its first caption stream arrives, usually a few seconds after
    connecting. Give it about 90 seconds before calling it failed
@@ -60,9 +62,30 @@ it (the starter's `agentIn`).
    file drop.** The agent hears `atmee.app` only from the participant it has
    linked, and messages sent before that are dropped without a word. Queue
    what the app wants to say until then.
-5. For about its first 5 seconds the avatar hears the user as silence
-   (Causeur's join mute, so a user still talking to someone else isn't
-   answered): words spoken that early are not heard.
+5. With the default welcome, Causeur may mute the microphone input for about
+   the first 5 seconds. With `welcome: false`, it listens from the start.
+
+## Camera
+
+A v2 conversation on the default runtime can use the visitor's camera.
+After joining the room, let the visitor enable it from a control in the app:
+
+```js
+// avatar is the object returned by the starter's joinAvatar().
+await avatar.room.localParticipant.setCameraEnabled(true);
+// When the visitor turns the camera off:
+await avatar.room.localParticipant.setCameraEnabled(false);
+```
+
+LiveKit asks for camera permission and publishes a track with source
+`Track.Source.Camera`. If the app already captures its own video, publish the
+track with that source and unpublish it when the visitor turns the camera off.
+
+A reply model that accepts images can use the latest frame while it is
+less than five seconds old by default. For screen shares or game activity,
+use `state` to report what is visible and `event` to flag changes that warrant
+a reaction. For a photo the visitor explicitly shares as a file, see
+[Files](#files-atmeefile).
 
 ## Topics
 
@@ -70,7 +93,7 @@ it (the starter's `agentIn`).
 |---|---|---|
 | `lk.chat` | page → avatar | a typed user turn; the avatar answers it |
 | `atmee.app` | page → avatar | one JSON object per message: the app's state, notes, events, mute |
-| `lk.transcription` | avatar → page | the avatar's words, as text streams |
+| `lk.transcription` | room → page | the avatar's and visitor's words, as text streams |
 | `atmee.file` | page → avatar | a drop of files and its caption, to the agent alone (Files, below) |
 | `atmee.file.status` | avatar → page | one JSON object per file and status (Files, below) |
 

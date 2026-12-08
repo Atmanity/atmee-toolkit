@@ -3,7 +3,7 @@
 ## Contents
 
 - Keys
-- Start a session: `POST /v1/session`
+- Start a session: `POST /v1/sessions`
 - App tools
 - End and read a session
 - Protect the start route
@@ -75,14 +75,14 @@ Keep the key narrow:
   whole balance).
 - **`--visitor-memory`** only if the app sends `visitorId` (below).
 
-## Start a session: `POST /v1/session`
+## Start a session: `POST /v1/sessions`
 
 `X-Api-Key: <key>`, JSON body:
 
 | Field | Notes |
 |---|---|
 | `avatarId` | required; on the key's allow-list |
-| `maxDurationSeconds` | 1 to 14400; cut to the key's, the plan's and the balance's limits, never refused for being long |
+| `maxDurationSeconds` | 1 to 14400. The key's and plan's limits can shorten the granted length. The session is billed as it runs and can end earlier if the balance or key's spend cap runs out. |
 | `language` | BCP-47 (`en`, `zh-TW`, `ja` are routed; other tags fall back to detection); omit for the avatar's own |
 | `visitorId` | 16 to 256 characters, only with a visitor-memory key: it unlocks that visitor's earlier conversations, so derive it on the server (for example an HMAC of the app's user id) and never take it from the page |
 | `metadata` | up to 50 properties, stored with the session (the app's name, its own user or order id) |
@@ -98,9 +98,8 @@ our tests. The page should show that it is connecting meanwhile.
 | `sessionId` | to end it and read it later |
 | `serverUrl`, `userToken` | for the page: `room.connect(serverUrl, userToken)` |
 | `roomName` | informational; the token already picks the room |
-| `actualDurationSeconds` | the granted length, counted from when both the user and the avatar are in the room: show a countdown and warn near the end (it then ends `max_duration`); absent for an uncapped (metered) session, so show no countdown then |
-| `durationCapped` | `true` when the limits cut what you asked for |
-| `billingMode` | `reserve` (the whole length held at start, the rest returned) or `metered` (per minute) |
+| `actualDurationSeconds` | the granted length, counted from when both the user and the avatar are in the room. If present, show a countdown and warn near the end (the limit ends the session as `max_duration`). |
+| `durationCapped` | `true` when the key's or plan's limit cut the requested duration |
 
 Errors (`{"error": "<code>", "message": "..."}`):
 
@@ -151,7 +150,7 @@ without `appTools` has none.
 - **`instructions`** is one text for all the tools, at most 4000 characters:
   when to call which.
 - **Limits:** 1 to 30 tools; names unique, `^[a-z][a-z0-9_]{0,47}$`, and not
-  `web_search` or `lookup` (Causeur's own); `description` 1 to 500
+  `web_search`, `lookup` or `look_at_file` (Causeur's own); `description` 1 to 500
   characters; `parameters` at most 4096 bytes; all tools together at most
   24576 bytes. A tool set that would push the session over the runtime's
   payload limit together with the avatar's own config (its agenda included)
@@ -160,20 +159,20 @@ without `appTools` has none.
   `atmee.tool` (`references/room.md`, Tools). When the answer needs server
   data, the page's handler calls its own backend; nothing calls the backend
   directly.
-- **Only Causeur calls tools.** A session the behavior module runs (every v1
-  avatar, and a v2 avatar not yet moved to Causeur) accepts them and never
-  calls them.
+- **App tools run on Causeur**, the default v2 conversation runtime. A
+  session on the behavior module can accept the declaration without calling
+  the tools.
 
 A broken rule answers `400 invalid_tools`, its message naming the tool and the
 rule (`tools/0/parameters/$schema: only JSON Schema 2020-12 ... is accepted`).
 
 ## End and read a session
 
-- `POST /v1/session/{id}/end`: the room closes and billing stops. Ending twice
+- `POST /v1/sessions/{id}/end`: the room closes and billing stops. Ending twice
   answers `200` with `alreadyEnded: true`, so `503 session_unavailable` and
   `500 finalize_failed` are retried. End only sessions the backend started for this user: the starter
   keeps a set of its own; a real app ties each session to its own user.
-- `GET /v1/avatar_sessions/{id}` (also `get_avatar_session`): `status`
+- `GET /v1/sessions/{id}` (also `get_avatar_session`): `status`
   (`pending`, `active`, `completed`, `failed`), `endReason` (`user_left`,
   `max_duration`, `ended_by_api`, `no_user_joined`, `balance_exhausted`,
   `api_key_spend_cap_reached`, ...),
@@ -193,7 +192,7 @@ developer's own backend.
 When the developer already runs their own voice agent (speech, model, voice)
 in their own LiveKit room and wants only the avatar's face, the call is
 `POST /v1/avatars/{avatarId}/avatar_sessions` with their room's URL and a
-token they mint, not `/v1/session`. Nothing in `references/room.md` applies
+token they mint. Nothing in `references/room.md` applies
 then: their agent does the talking. `atmee avatars session render --help`
 shows the fields. `livekit-plugins-atmee` wraps this for LiveKit Agents:
 from 0.2.0 it renders v1 and v2 avatars (`avatar_version="v2"` for a v2

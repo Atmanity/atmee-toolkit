@@ -390,6 +390,6 @@ async function startSession(api, onPhase) {
 async function publishSilence(room) {
   const ctx = new AudioContext();
   const out = ctx.createMediaStreamDestination();
-  await room.localParticipant.publishTrack(out.stream.getAudioTracks()[0], { name: 'silence' });
+  await room.localParticipant.publishTrack(out.stream.getAudioTracks()[0], { name: 'silence', dtx: false });
   return ctx;
 }

@@ -16,7 +16,7 @@ has five parts:
 1. **Their backend** starts the avatar's session with an API key and hands the
    page a LiveKit room and token (`references/server.md`).
 2. **Their page** joins that room as the user, shows the avatar and its
-   captions, and takes the user's voice, typing or files
+   captions, and takes the user's voice, typing, camera or files
    (`references/room.md`).
 3. **The app steers the avatar** through the room: `state` (what is true
    now), `note`, `event` (something to remark on), `mute`, and typed turns
@@ -40,17 +40,17 @@ They were proven in live sessions, including the timing rules in
 
 ## Rules that always apply
 
-1. **The API key stays on the server.** The page receives only `serverUrl`,
-   `userToken` and `sessionId`. Never put the key in client code, a URL, a
-   log or the chat; create it straight into a file (`references/server.md`,
-   Keys).
+1. **The API key stays on the server.** The page receives `serverUrl`,
+   `userToken`, `sessionId` and the granted duration when available. Keep
+   the key out of client code, URLs, logs and chat. Create it straight into
+   a file (`references/server.md`, Keys).
 2. **Start on a click, join at once.** The user must be in the room within 60
    seconds of the avatar or the session fails (`no_user_joined`), and
    browsers play sound only after a gesture (when the start took long, one
    more tap: `references/room.md`, Joining).
-3. **One live conversation per avatar.** A second start answers `409
-   avatar_busy`. End every session (`POST /v1/session/{id}/end`, also when
-   the page closes); several users at once need several avatars.
+3. **One live conversation per avatar per account.** A second start in the
+   same account answers `409 avatar_busy`. End every session
+   (`POST /v1/sessions/{id}/end`), including when the page closes.
 4. **Test sessions cost credits.** Before the first one, read the price per
    minute for the avatar's engine (`get_account`:
    `pricing.sessionPerMinuteMicrocredits` for v1,
@@ -70,11 +70,10 @@ They were proven in live sessions, including the timing rules in
    session for a link only when they ask for a LiveKit room by name. Other
    website pages (Studio, API keys, billing, …) are `links` on the avatar
    and on `get_account`: the `atmee-product` skill's Website pages.
-5. **Room messages, files, tools and agendas need Causeur**, the runtime
-   that serves v2 sessions on the plugin's server. A session the
-   behavior module runs accepts tools and never calls them. Anywhere else,
-   the live test below shows whether `state`, `event` and tool calls reach
-   the app before you build on them.
+5. **Room messages, camera vision, files, tools and agendas use Causeur**,
+   the default v2 conversation runtime. If the avatar runs on a custom
+   runtime, verify the features the app uses in a live test before you
+   build on them.
 6. **Done means seen live.** A part works when you watched it work in a real
    session (its captions, the session's end state), not when it compiles.
    Quote what the avatar said when you report.
@@ -163,6 +162,7 @@ Settle these with the developer, then name the closest shape in
 | Question | Becomes |
 |---|---|
 | Does the user speak, type, or neither? | microphone, `lk.chat`, or `mute` |
+| Does the user show the avatar what their camera sees? | LiveKit camera track ([Camera](references/room.md#camera)) |
 | Does the user show the avatar files (a CV, a photo, a clip)? | `sendFiles`, a file drop |
 | What must the avatar know that is true right now? | `state` |
 | What happens that it should remark on? | `event` |
@@ -199,7 +199,9 @@ While the browser asks for the microphone, say so on the page ("Allow the
 microphone to talk to <name>, or type below"): the browser's prompt sits by
 the address bar, and a page that only says "Calling…" looks stuck. Show it
 until the browser answers; if the visitor declines, carry on without the
-microphone so they can type (as `templates/try.html` does).
+microphone so they can type (as `templates/try.html` does). For camera
+input, let the user turn it on and off in the room
+([Camera](references/room.md#camera)).
 
 Show the conversation in one place, a chat panel or captions, never both,
 and put the user's own words in it: their speech arrives transcribed on
@@ -234,6 +236,9 @@ check each item in a real session:
       the avatar is speaking.
 - [ ] With tools: ask for each one in words; the page's handler runs (log
       its calls), and for an `await` tool the avatar answers from the result.
+- [ ] With camera input: show something the avatar could only know from the
+      image, ask about it, then turn the camera off and check it stops seeing
+      updates.
 - [ ] With files: drop one of each kind the app takes; each comes back
       `ready`, and the avatar talks about the drop once.
 - [ ] With an agenda: the steps advance as the graph says.
@@ -243,8 +248,9 @@ check each item in a real session:
 Run it the way a user would. An agent can drive the page in headless
 Chromium with a fake microphone (`--use-fake-ui-for-media-stream
 --use-fake-device-for-media-stream`, or a generated audio track that is never
-digitally silent), never a camera, and type the turns the test needs. End
-every session you start, the failed runs too.
+digitally silent) and type the turns the test needs. For automated camera
+checks, publish a synthetic track with known visual content. End every
+session you start, the failed runs too.
 
 Report each with what you saw. An item that failed is a finding to fix, not a
 footnote. Prove a fix with a test that fails before it and passes after,
@@ -276,11 +282,12 @@ What the API cannot do yet; tell the developer when their app runs into one.
 - **The avatar speaks up on its own** after about 10 seconds of silence (a
   check-in), even when muted, unless the session sets `checkInAfterS`
   (`references/server.md`): another length, or `0` for none, on a v2 avatar.
-- **The persona is fixed** per avatar; there is no per-session persona or
-  greeting, only `welcome: false` to turn the greeting off.
-- **No server-side feed.** Captions, tool calls and the session's progress
-  exist only in the room: the page relays what the backend needs (a
-  transcript, a tool's outcome).
+- **The saved persona belongs to the avatar.** Give per-session guidance in
+  `appTools.instructions` when declaring tools, and use `welcome: false` to
+  skip the default greeting.
+- **Live captions and tool calls go through the room.** Relay them from the
+  page if the backend needs them. Read the session's status, end reason and
+  cost with `GET /v1/sessions/{id}`.
 - **Mid-turn messages.** A typed turn that lands while the avatar speaks cuts
   in or is lost: hold it until the turn ends (`references/room.md`, Typed
   turns).
@@ -289,13 +296,10 @@ What the API cannot do yet; tell the developer when their app runs into one.
   that follows the steps gets them from a tool the avatar calls.
 - **Muting deafens the app too:** while muted, no user transcript reaches the
   room.
-- **A reconnect ends the session,** as `user_left`, with no grace period. A
-  typing-only page's silent track sends almost nothing and can be rated
-  lost: the Atmee demo apps (`references/patterns.md`) publish theirs with
-  `dtx: false`.
-- **No eyes on a live feed.** The avatar sees the files the user drops into
-  the call (`references/room.md`, Files); to react to a screen, a camera or a
-  game, run your own model and send what it sees as `state` and `event`.
+- **A visitor disconnect ends the session** as `user_left` once LiveKit
+  reports that they left the room. A transient connection interruption can
+  recover while the visitor remains in the room. The starter publishes its
+  typing-only audio with `dtx: false` to keep the silent track active.
 - **Cold starts.** A cold rendering pool answers `503 no_capacity` with
   `Retry-After`, for minutes; the page must say it is connecting.
 
@@ -304,6 +308,6 @@ What the API cannot do yet; tell the developer when their app runs into one.
 | File | Read when |
 |---|---|
 | `references/server.md` | creating the key, writing the backend, declaring tools, handling a session error |
-| `references/room.md` | writing the page, sending `state`/`event`/typed turns, answering tool calls, file drops, captions, a message that seems ignored |
+| `references/room.md` | writing the page, camera input, sending `state`/`event`/typed turns, answering tool calls, file drops, captions, a message that seems ignored |
 | `references/conductor.md` | the conversation has steps (interview, lesson, quiz, onboarding) |
 | `references/patterns.md` | shaping the app in step 2, writing tools |

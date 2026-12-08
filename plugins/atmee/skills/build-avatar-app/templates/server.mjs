@@ -47,7 +47,7 @@ async function avatarApi(method, path, body) {
 
 // POST /api/session. Each call starts a billed session.
 async function startSession() {
-  const r = await avatarApi('POST', '/v1/session', {
+  const r = await avatarApi('POST', '/v1/sessions', {
     avatarId: AVATAR_ID,
     maxDurationSeconds: MAX_SECONDS,
     metadata: { app: 'my-avatar-app' },
@@ -61,14 +61,14 @@ async function startSession() {
   });
   if (r.status !== 201) {
     // The code is for the page; the message (which limit, which key) is for you.
-    console.warn('POST /v1/session -> %d %s %s', r.status, r.json.error || '', r.json.message || '');
+    console.warn('POST /v1/sessions -> %d %s %s', r.status, r.json.error || '', r.json.message || '');
     return [r.status, { error: r.json.error || `http_${r.status}`, retryAfter: r.retryAfter }];
   }
   const { sessionId, serverUrl, userToken, actualDurationSeconds } = r.json;
   started.add(sessionId);
   // The join window plus the longest session this server asks for.
   setTimeout(() => started.delete(sessionId), (MAX_SECONDS + 120) * 1000).unref();
-  // actualDurationSeconds is absent for an uncapped (metered) session.
+  // Show a countdown only when the API grants a duration.
   return [201, { sessionId, serverUrl, userToken, maxSeconds: actualDurationSeconds ?? null }];
 }
 
@@ -78,7 +78,7 @@ async function startSession() {
 async function endSession(id) {
   if (!started.has(id)) return [404, { error: 'not_found' }];
   for (let attempt = 1; ; attempt++) {
-    const r = await avatarApi('POST', `/v1/session/${id}/end`);
+    const r = await avatarApi('POST', `/v1/sessions/${id}/end`);
     const retryable = r.status === 503 || r.status === 500;
     if (retryable && attempt < 3) {
       await sleep(Math.min(r.retryAfter || 2, 10) * 1000);

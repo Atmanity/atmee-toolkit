@@ -189,12 +189,14 @@ developer's own backend.
 
 ## A face for your own agent
 
-When the developer already runs their own voice agent (speech, model, voice)
-in their own LiveKit room and wants only the avatar's face, the call is
-`POST /v1/avatars/{avatarId}/avatar_sessions` with their room's URL and a
-token they mint. Nothing in `references/room.md` applies
-then: their agent does the talking. `atmee avatars session render --help`
-shows the fields. `livekit-plugins-atmee` wraps this for LiveKit Agents:
+When the developer runs their own voice agent and wants the avatar to
+render it, call `POST /v1/avatar_sessions` with `avatarId`. For their own
+LiveKit room, send `livekitUrl` and a `livekitToken` they mint for the avatar.
+For an Atmee-hosted room, omit both and connect their agent using the
+returned `livekitUrl` and `agentToken`. The developer's agent handles the
+conversation and streams its speech to the renderer.
+`atmee avatars session render --help` shows the fields.
+`livekit-plugins-atmee` wraps this for LiveKit Agents:
 from 0.2.0 it renders v1 and v2 avatars (`avatar_version="v2"` for a v2
 one). It does not take V2 HD: for a V2 HD avatar, call the route directly.
 A render-only

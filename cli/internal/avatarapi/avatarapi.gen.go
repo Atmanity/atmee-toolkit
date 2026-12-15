@@ -2202,7 +2202,7 @@ type AccountLimits struct {
 	// V2Unlock Atmee V2 or V2 HD opened on the account outside its plan, while it lasts; `null` when there is none (or this server cannot read it). A timed unlock (`expiresAt` set) ends on its own, and the plan's rules apply again.
 	V2Unlock *AccountV2Unlock `json:"v2Unlock"`
 
-	// VideoGeneration Whether the account may make generated clips (`POST /v1/generation/clips`); clips answer `403 video_generation_not_in_plan` when false. True on every plan, Free included (video clips need no Atmee V2 access). False only where video generation is turned off for the account, or where the database does not report it yet, since clips are refused until it does.
+	// VideoGeneration Whether the account can generate clips with `POST /v1/generation/clips`. Clip generation is available on all plans. When `false`, clip requests return `403 video_generation_not_in_plan`.
 	VideoGeneration *bool `json:"videoGeneration,omitempty"`
 }
 
@@ -3468,8 +3468,9 @@ type AvatarSessionStatusResponse struct {
 	AgentJoinedAt  *time.Time `json:"agentJoinedAt,omitempty"`
 	AvatarJoinedAt *time.Time `json:"avatarJoinedAt,omitempty"`
 
-	// BilledSeconds Seconds billed (the time both parties were in the room); null while
-	// it is live, or when the settlement cannot be read.
+	// BilledSeconds Seconds billed (the time both parties were in the room, less the
+	// time the session was paused); null while it is live, or when the
+	// settlement cannot be read.
 	BilledSeconds *int `json:"billedSeconds,omitempty"`
 
 	// BillingMode Deprecated; always `metered` for a billed session (see EmbedSessionStartResponse.billingMode).
@@ -3500,8 +3501,16 @@ type AvatarSessionStatusResponse struct {
 
 	// Kind `conversation` (`POST /v1/sessions`) or `render` (`POST
 	// /v1/avatar_sessions`).
-	Kind      *AvatarSessionStatusResponseKind `json:"kind,omitempty"`
-	SessionId openapi_types.UUID               `json:"sessionId"`
+	Kind *AvatarSessionStatusResponseKind `json:"kind,omitempty"`
+
+	// PausedSince Present only while a live conversation is paused: its avatar lost its
+	// renderer (for example to a session of a higher priority) and is
+	// waiting for another, since this time. The conversation resumes by
+	// itself. Paused time is not billed and does not count toward the
+	// session's length. Null when it is not paused, once it ended, and
+	// for a render.
+	PausedSince *time.Time         `json:"pausedSince,omitempty"`
+	SessionId   openapi_types.UUID `json:"sessionId"`
 
 	// Status `pending` starting, `active` live, `completed` ran and ended
 	// normally (including an end you asked for), `failed` never really
@@ -3909,9 +3918,7 @@ type AvatarVoice struct {
 	// ExpiresAt When the URL stops working; GET again for a fresh one.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 
-	// TtsProvider Deprecated, always an empty string. Every avatar speaks with a
-	// Fish Audio voice cloned from its sample; the engine is no longer
-	// reported. Kept so clients that read it still parse.
+	// TtsProvider Deprecated. Always an empty string.
 	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	TtsProvider string `json:"ttsProvider"`
 
@@ -3926,9 +3933,7 @@ type AvatarVoiceJsonRequest struct {
 
 // AvatarVoiceSettings defines model for AvatarVoiceSettings.
 type AvatarVoiceSettings struct {
-	// TtsProvider Deprecated, always an empty string. Every avatar speaks with a
-	// Fish Audio voice cloned from its sample; the engine is no longer
-	// reported. Kept so clients that read it still parse.
+	// TtsProvider Deprecated. Always an empty string.
 	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	TtsProvider string `json:"ttsProvider"`
 }
@@ -4494,8 +4499,8 @@ type EmbedSessionStartRequest struct {
 	Welcome *bool `json:"welcome,omitempty"`
 }
 
-// EmbedSessionStartResponse A started conversation session: `serverUrl`, `roomName` and
-// `userToken` are what `livekit-client`'s `Room.connect()` needs.
+// EmbedSessionStartResponse A started conversation session. Connect with
+// `Room.connect(serverUrl, userToken)` in the LiveKit client.
 type EmbedSessionStartResponse struct {
 	// ActualDurationSeconds The granted session length in seconds, counted from when both the
 	// visitor and the avatar are in the room: the longest the session can
@@ -4519,9 +4524,7 @@ type EmbedSessionStartResponse struct {
 	// `actualDurationSeconds`).
 	DurationCapped *bool `json:"durationCapped,omitempty"`
 
-	// FundedSeconds Anonymous sessions only, present when the avatar's sponsor budget
-	// runs out before `actualDurationSeconds`: how long it pays for at
-	// start, in seconds. The session ends there unless the budget grows.
+	// FundedSeconds Reserved for Atmee's first-party clients.
 	FundedSeconds *int `json:"fundedSeconds,omitempty"`
 
 	// Links Absent when this deployment does not know the website's address.
@@ -4548,12 +4551,9 @@ type EmbedSessionStartResponse struct {
 	// UserToken LiveKit access token for the visitor's browser to join with.
 	UserToken string `json:"userToken"`
 
-	// Watermark Whether the atmee.ai player draws its watermark over this avatar.
-	// It follows the plan of the account that owns the avatar, not the
-	// caller's or the visitor's: `false` when that plan waives the
-	// watermark (its `watermark` feature is `false`), `true` otherwise.
-	// It is `true` whenever the plan could not be read. Informational
-	// for API callers: the service draws nothing into the video.
+	// Watermark Whether the Atmee player displays a watermark. This follows the
+	// avatar owner's plan and defaults to `true` if the plan is
+	// unavailable. The video stream itself is unwatermarked.
 	Watermark bool `json:"watermark"`
 }
 
@@ -4607,7 +4607,7 @@ type GenerateClipRequest struct {
 	// Audio What is said in the clip, `upload:<uploadId>` (a `voice` upload) or a public https link to a speech recording. Speech drives the lips and face; other sound plays back as given. A custom-image clip is silent when audio is absent.
 	Audio *string `json:"audio,omitempty"`
 
-	// AvatarId The avatar whose saved appearance and Fish Audio voice the clip uses. Requires transcript and excludes image and audio.
+	// AvatarId The avatar whose saved appearance and voice the clip uses. Requires `transcript`. Omit `image` and `audio`.
 	AvatarId *openapi_types.UUID `json:"avatarId,omitempty"`
 
 	// DurationSeconds The clip's length, 1 to 15 at every size. Required with `audio`, set to the audio's length in whole seconds, rounded up, at most 15 (longer audio is cut; the file is not measured). Any whole number of seconds from 1 to 15; pass it for a silent clip too, since without it a silent clip runs 8 seconds. Priced in tiers of up to 5, 10 and 15 seconds, a clip paying the tier its length falls in (7 seconds pays the 10-second price). Not accepted with `avatarId`, as an avatar clip's length follows its speech.
@@ -5066,16 +5066,10 @@ type KnowledgeAssetRef struct {
 	Url         string  `json:"url"`
 }
 
-// PaymentRequiredResponse Returned with `402` when the caller lacks the credits or entitlements
-// to start a session. Anyone can talk to any avatar: a session on a
-// V1, V2 or V2 HD avatar spends any credits at that model's rate.
-// `insufficient_v2_credits` is no longer sent; it stays in the list for
-// older clients. `api_key_spend_cap_reached` (the key's spend cap, not
-// the account's credits) carries `spendCap` when the key's spend could
-// be read, and a message saying how much of the cap is used and when it
-// resets, e.g. "This API key has used 500.00 of its 500.00 credits this
-// month; the cap resets 2027-01-01T00:00:00Z. Raise or remove the key's
-// spend cap in Studio › API keys."
+// PaymentRequiredResponse Returned with `402` when a session cannot start because of a balance,
+// spending limit or access restriction. For `api_key_spend_cap_reached`,
+// check `spendCap` when present for the key's limit, usage and reset time.
+// `insufficient_v2_credits` is a legacy value.
 type PaymentRequiredResponse struct {
 	// Error Error code identifying the type of payment issue
 	//
@@ -6242,20 +6236,18 @@ type ClientInterface interface {
 
 	// GetAccountBalance Get the balance
 	//
-	// Returns the credits the account can spend on sessions, in microcredits
-	// (100 microcredits = 1 credit). An avatar's sponsor pool is not included
-	// (see `GET /v1/avatars/{avatarId}/sponsor`).
+	// View the account's session credit balance in microcredits
+	// (100 microcredits = 1 credit). An API key needs `sessions` or
+	// `avatars:read`, including keys scoped to one avatar.
 	//
-	// - `spendableMicrocredits` is what a session is admitted on: every
-	//   bucket, for every key and signed-in user. There is one kind of
-	//   credit: it pays for every model, each at its own rate.
-	// - Live sessions' reservations are already taken out, and reported as
-	//   `heldByLiveSessionsMicrocredits`.
-	// - `unlimited` is true when sessions are not charged, whatever the
-	//   buckets say.
-	// - `nextExpiry` lists the credits that will expire, soonest first.
-	// - Readable by any key with `sessions` or `avatars:read` (an
-	//   avatar-scoped key included), or a signed-in user of the account.
+	// - `spendableMicrocredits` is the balance available to start sessions.
+	//   It already excludes credits reserved by live sessions, reported
+	//   in `heldByLiveSessionsMicrocredits`.
+	// - When `unlimited` is `true`, sessions incur no credit charges.
+	// - `nextExpiry` lists upcoming credit expirations, soonest first.
+	//
+	// To check credits set aside for a specific avatar, call
+	// `GET /v1/avatars/{avatarId}/sponsor`.
 	//
 	// Corresponds with GET /v1/account/balance (the `GetAccountBalance` operationId).
 	GetAccountBalance(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -7665,8 +7657,8 @@ type ClientInterface interface {
 	// GenerateClipWithBody Generate a clip
 	//
 	// To make a saved avatar speak, send `avatarId` and `transcript` together.
-	// The first frame uses the avatar's saved appearance. Its configured Fish
-	// Audio voice speaks the transcript. An optional `prompt` directs the
+	// The first frame uses the avatar's saved appearance, and its configured
+	// voice reads the transcript. An optional `prompt` directs the
 	// motion (default: the subject speaks to camera). Omit `image` and `audio`
 	// in this mode. The transcript is moderated along with the prompt and image.
 	// The clip lasts as long as the speech plus 0.4 seconds of silence before
@@ -7695,7 +7687,7 @@ type ClientInterface interface {
 	// - **Resolution**: 480 × 480 unless you pass `resolution`, the clip's
 	//   output size, one of the sizes in `ClipResolution` (listed with
 	//   their prices in `pricing.generation.clipSizes` on
-	//   `GET /v1/account`). 1080p sizes are coming soon.
+	//   `GET /v1/account`).
 	// - **Output**: the clip as `upload:<uploadId>` (kept 30 days), with a
 	//   `url` to download it that works until `urlExpiresAt`; read the clip
 	//   (`GET /v1/generation/clips/{requestId}`) for a new one.
@@ -7736,8 +7728,8 @@ type ClientInterface interface {
 	// GenerateClip Generate a clip
 	//
 	// To make a saved avatar speak, send `avatarId` and `transcript` together.
-	// The first frame uses the avatar's saved appearance. Its configured Fish
-	// Audio voice speaks the transcript. An optional `prompt` directs the
+	// The first frame uses the avatar's saved appearance, and its configured
+	// voice reads the transcript. An optional `prompt` directs the
 	// motion (default: the subject speaks to camera). Omit `image` and `audio`
 	// in this mode. The transcript is moderated along with the prompt and image.
 	// The clip lasts as long as the speech plus 0.4 seconds of silence before
@@ -7766,7 +7758,7 @@ type ClientInterface interface {
 	// - **Resolution**: 480 × 480 unless you pass `resolution`, the clip's
 	//   output size, one of the sizes in `ClipResolution` (listed with
 	//   their prices in `pricing.generation.clipSizes` on
-	//   `GET /v1/account`). 1080p sizes are coming soon.
+	//   `GET /v1/account`).
 	// - **Output**: the clip as `upload:<uploadId>` (kept 30 days), with a
 	//   `url` to download it that works until `urlExpiresAt`; read the clip
 	//   (`GET /v1/generation/clips/{requestId}`) for a new one.
@@ -8113,48 +8105,35 @@ type ClientInterface interface {
 
 	// CreateSpeechSessionWithBody Start a speech session
 	//
-	// Starts a realtime speech-to-speech conversation with an avatar over a
-	// WebSocket, without video. The answer carries the WebSocket `url` and a
-	// short-lived `token`: connect within 60 seconds (`tokenExpiresAt`).
+	// Start a realtime speech session with an avatar. Connect to
+	// the returned WebSocket `url` before `tokenExpiresAt` (60 seconds).
 	//
-	// - **Connecting**: present the token as `Authorization: Bearer <token>`
+	// - **Connect.** Present the `token` as `Authorization: Bearer <token>`
 	//   or as the WebSocket subprotocols `atmee-live` and
-	//   `atmee-token.<token>`. The first connection holds the session for
-	//   good; a client that loses it starts a new session.
-	// - **Avatar**: `avatarId` is required, and the session uses that avatar's
-	//   persona and voice. An avatar without a voice is `422
-	//   avatar_has_no_voice`, except in `render` mode, which speaks no word.
-	// - **Mode** (optional): `speech` (speech-to-speech, the default),
-	//   `render` (render-only: the agent's emotion and gesture events in,
-	//   sealed prompts out; no voice, speech recognition or reply model) or
-	//   `text` (the speech server voices your agent's text).
-	// - **Linking** (optional): `avatarSessionId` names one of your live
-	//   avatar sessions (`POST /v1/avatar_sessions`); the speech server then
-	//   seals the avatar's prompts for that session's renderer, and your
-	//   agent relays them without reading them. The avatars are not
-	//   compared. The answer echoes `mode` and `avatarSessionId` when either
-	//   was sent; no `avatarSessionId` in it means not linked, and no
-	//   prompts.
-	// - **Pinned settings**: `settings` pins `session.start` fields from your
-	//   backend, over the client's. A client `session.start` or
-	//   `session.update` that sets a pinned field is refused, naming it;
-	//   appends such as `session.instructions.append` still add to it. Pinned
-	//   persona fields override the avatar's.
-	// - **Length**: the session ends at `endsAt` (the reservation plus
-	//   `actualDurationSeconds`), whenever the connection opened.
-	// - **Billing**: by the minute from the first usage report (within 30
-	//   seconds of connecting) until the end, always to the account that owns
-	//   the avatar. A session nobody connects to costs nothing and is closed
-	//   as `failed` (`no_user_joined`). A `render` session costs nothing
-	//   (its avatar session bills the render). A session started with
-	//   `mode` or `avatarSessionId` ends at once when you end it, even while
-	//   a connection holds it, and is billed to that moment.
-	// - **Credentials**: an API key with the `sessions` scope (an
-	//   avatar-scoped key must name its avatar), or the owner's signed-in user
-	//   token where the deployment accepts one (`X-Account-Id` picks among
-	//   several accounts). There are no anonymous speech sessions. Read and
-	//   end a session with either credential of its account (on a shared
-	//   account, ending someone else's may be refused: see the end route).
+	//   `atmee-token.<token>`. If the connection drops, start a new session.
+	// - **Choose a mode.** `speech` (default) handles speech-to-speech
+	//   conversation. `text` speaks text supplied by your agent. `render`
+	//   turns emotion and gesture events into sealed prompts and does not
+	//   generate or recognize speech. Send `avatarId` in all modes. In
+	//   `speech` and `text` modes, the avatar needs a voice
+	//   (`422 avatar_has_no_voice`).
+	// - **Link a renderer.** Set `avatarSessionId` to a live session created
+	//   with `POST /v1/avatar_sessions`. Relay the sealed prompts to that
+	//   renderer. The response includes `avatarSessionId` when linked.
+	// - **Pin settings.** Set `settings` on your backend to override the
+	//   avatar's defaults and prevent clients from setting those fields in
+	//   `session.start` or `session.update`. Append events such as
+	//   `session.instructions.append` can still add instructions.
+	// - **Track time and charges.** The session expires at `endsAt`, even
+	//   if you connect late. Atmee bills the avatar owner's account from
+	//   the first usage report, within 30 seconds of connecting. Sessions
+	//   with no connection fail with `no_user_joined` and incur no charge.
+	//   For `render`, only the linked avatar session bills for rendering.
+	//   When you start with `mode` or `avatarSessionId`, ending the session
+	//   stops billing immediately, even while the connection is open.
+	//
+	// An API key needs the `sessions` scope and access to the avatar.
+	// Account owners can also use a supported signed-in user token.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -8163,48 +8142,35 @@ type ClientInterface interface {
 
 	// CreateSpeechSession Start a speech session
 	//
-	// Starts a realtime speech-to-speech conversation with an avatar over a
-	// WebSocket, without video. The answer carries the WebSocket `url` and a
-	// short-lived `token`: connect within 60 seconds (`tokenExpiresAt`).
+	// Start a realtime speech session with an avatar. Connect to
+	// the returned WebSocket `url` before `tokenExpiresAt` (60 seconds).
 	//
-	// - **Connecting**: present the token as `Authorization: Bearer <token>`
+	// - **Connect.** Present the `token` as `Authorization: Bearer <token>`
 	//   or as the WebSocket subprotocols `atmee-live` and
-	//   `atmee-token.<token>`. The first connection holds the session for
-	//   good; a client that loses it starts a new session.
-	// - **Avatar**: `avatarId` is required, and the session uses that avatar's
-	//   persona and voice. An avatar without a voice is `422
-	//   avatar_has_no_voice`, except in `render` mode, which speaks no word.
-	// - **Mode** (optional): `speech` (speech-to-speech, the default),
-	//   `render` (render-only: the agent's emotion and gesture events in,
-	//   sealed prompts out; no voice, speech recognition or reply model) or
-	//   `text` (the speech server voices your agent's text).
-	// - **Linking** (optional): `avatarSessionId` names one of your live
-	//   avatar sessions (`POST /v1/avatar_sessions`); the speech server then
-	//   seals the avatar's prompts for that session's renderer, and your
-	//   agent relays them without reading them. The avatars are not
-	//   compared. The answer echoes `mode` and `avatarSessionId` when either
-	//   was sent; no `avatarSessionId` in it means not linked, and no
-	//   prompts.
-	// - **Pinned settings**: `settings` pins `session.start` fields from your
-	//   backend, over the client's. A client `session.start` or
-	//   `session.update` that sets a pinned field is refused, naming it;
-	//   appends such as `session.instructions.append` still add to it. Pinned
-	//   persona fields override the avatar's.
-	// - **Length**: the session ends at `endsAt` (the reservation plus
-	//   `actualDurationSeconds`), whenever the connection opened.
-	// - **Billing**: by the minute from the first usage report (within 30
-	//   seconds of connecting) until the end, always to the account that owns
-	//   the avatar. A session nobody connects to costs nothing and is closed
-	//   as `failed` (`no_user_joined`). A `render` session costs nothing
-	//   (its avatar session bills the render). A session started with
-	//   `mode` or `avatarSessionId` ends at once when you end it, even while
-	//   a connection holds it, and is billed to that moment.
-	// - **Credentials**: an API key with the `sessions` scope (an
-	//   avatar-scoped key must name its avatar), or the owner's signed-in user
-	//   token where the deployment accepts one (`X-Account-Id` picks among
-	//   several accounts). There are no anonymous speech sessions. Read and
-	//   end a session with either credential of its account (on a shared
-	//   account, ending someone else's may be refused: see the end route).
+	//   `atmee-token.<token>`. If the connection drops, start a new session.
+	// - **Choose a mode.** `speech` (default) handles speech-to-speech
+	//   conversation. `text` speaks text supplied by your agent. `render`
+	//   turns emotion and gesture events into sealed prompts and does not
+	//   generate or recognize speech. Send `avatarId` in all modes. In
+	//   `speech` and `text` modes, the avatar needs a voice
+	//   (`422 avatar_has_no_voice`).
+	// - **Link a renderer.** Set `avatarSessionId` to a live session created
+	//   with `POST /v1/avatar_sessions`. Relay the sealed prompts to that
+	//   renderer. The response includes `avatarSessionId` when linked.
+	// - **Pin settings.** Set `settings` on your backend to override the
+	//   avatar's defaults and prevent clients from setting those fields in
+	//   `session.start` or `session.update`. Append events such as
+	//   `session.instructions.append` can still add instructions.
+	// - **Track time and charges.** The session expires at `endsAt`, even
+	//   if you connect late. Atmee bills the avatar owner's account from
+	//   the first usage report, within 30 seconds of connecting. Sessions
+	//   with no connection fail with `no_user_joined` and incur no charge.
+	//   For `render`, only the linked avatar session bills for rendering.
+	//   When you start with `mode` or `avatarSessionId`, ending the session
+	//   stops billing immediately, even while the connection is open.
+	//
+	// An API key needs the `sessions` scope and access to the avatar.
+	// Account owners can also use a supported signed-in user token.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -8397,20 +8363,18 @@ func (c *Client) GetAccount(ctx context.Context, reqEditors ...RequestEditorFn) 
 
 // GetAccountBalance Get the balance
 //
-// Returns the credits the account can spend on sessions, in microcredits
-// (100 microcredits = 1 credit). An avatar's sponsor pool is not included
-// (see `GET /v1/avatars/{avatarId}/sponsor`).
+// View the account's session credit balance in microcredits
+// (100 microcredits = 1 credit). An API key needs `sessions` or
+// `avatars:read`, including keys scoped to one avatar.
 //
-//   - `spendableMicrocredits` is what a session is admitted on: every
-//     bucket, for every key and signed-in user. There is one kind of
-//     credit: it pays for every model, each at its own rate.
-//   - Live sessions' reservations are already taken out, and reported as
-//     `heldByLiveSessionsMicrocredits`.
-//   - `unlimited` is true when sessions are not charged, whatever the
-//     buckets say.
-//   - `nextExpiry` lists the credits that will expire, soonest first.
-//   - Readable by any key with `sessions` or `avatars:read` (an
-//     avatar-scoped key included), or a signed-in user of the account.
+//   - `spendableMicrocredits` is the balance available to start sessions.
+//     It already excludes credits reserved by live sessions, reported
+//     in `heldByLiveSessionsMicrocredits`.
+//   - When `unlimited` is `true`, sessions incur no credit charges.
+//   - `nextExpiry` lists upcoming credit expirations, soonest first.
+//
+// To check credits set aside for a specific avatar, call
+// `GET /v1/avatars/{avatarId}/sponsor`.
 //
 // Corresponds with GET /v1/account/balance (the `GetAccountBalance` operationId).
 func (c *Client) GetAccountBalance(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -10388,8 +10352,8 @@ func (c *Client) ListGenerations(ctx context.Context, params *ListGenerationsPar
 // GenerateClipWithBody Generate a clip
 //
 // To make a saved avatar speak, send `avatarId` and `transcript` together.
-// The first frame uses the avatar's saved appearance. Its configured Fish
-// Audio voice speaks the transcript. An optional `prompt` directs the
+// The first frame uses the avatar's saved appearance, and its configured
+// voice reads the transcript. An optional `prompt` directs the
 // motion (default: the subject speaks to camera). Omit `image` and `audio`
 // in this mode. The transcript is moderated along with the prompt and image.
 // The clip lasts as long as the speech plus 0.4 seconds of silence before
@@ -10418,7 +10382,7 @@ func (c *Client) ListGenerations(ctx context.Context, params *ListGenerationsPar
 //   - **Resolution**: 480 × 480 unless you pass `resolution`, the clip's
 //     output size, one of the sizes in `ClipResolution` (listed with
 //     their prices in `pricing.generation.clipSizes` on
-//     `GET /v1/account`). 1080p sizes are coming soon.
+//     `GET /v1/account`).
 //   - **Output**: the clip as `upload:<uploadId>` (kept 30 days), with a
 //     `url` to download it that works until `urlExpiresAt`; read the clip
 //     (`GET /v1/generation/clips/{requestId}`) for a new one.
@@ -10469,8 +10433,8 @@ func (c *Client) GenerateClipWithBody(ctx context.Context, params *GenerateClipP
 // GenerateClip Generate a clip
 //
 // To make a saved avatar speak, send `avatarId` and `transcript` together.
-// The first frame uses the avatar's saved appearance. Its configured Fish
-// Audio voice speaks the transcript. An optional `prompt` directs the
+// The first frame uses the avatar's saved appearance, and its configured
+// voice reads the transcript. An optional `prompt` directs the
 // motion (default: the subject speaks to camera). Omit `image` and `audio`
 // in this mode. The transcript is moderated along with the prompt and image.
 // The clip lasts as long as the speech plus 0.4 seconds of silence before
@@ -10499,7 +10463,7 @@ func (c *Client) GenerateClipWithBody(ctx context.Context, params *GenerateClipP
 //   - **Resolution**: 480 × 480 unless you pass `resolution`, the clip's
 //     output size, one of the sizes in `ClipResolution` (listed with
 //     their prices in `pricing.generation.clipSizes` on
-//     `GET /v1/account`). 1080p sizes are coming soon.
+//     `GET /v1/account`).
 //   - **Output**: the clip as `upload:<uploadId>` (kept 30 days), with a
 //     `url` to download it that works until `urlExpiresAt`; read the clip
 //     (`GET /v1/generation/clips/{requestId}`) for a new one.
@@ -10964,48 +10928,35 @@ func (c *Client) StartEmbedSession(ctx context.Context, body StartEmbedSessionJS
 
 // CreateSpeechSessionWithBody Start a speech session
 //
-// Starts a realtime speech-to-speech conversation with an avatar over a
-// WebSocket, without video. The answer carries the WebSocket `url` and a
-// short-lived `token`: connect within 60 seconds (`tokenExpiresAt`).
+// Start a realtime speech session with an avatar. Connect to
+// the returned WebSocket `url` before `tokenExpiresAt` (60 seconds).
 //
-//   - **Connecting**: present the token as `Authorization: Bearer <token>`
+//   - **Connect.** Present the `token` as `Authorization: Bearer <token>`
 //     or as the WebSocket subprotocols `atmee-live` and
-//     `atmee-token.<token>`. The first connection holds the session for
-//     good; a client that loses it starts a new session.
-//   - **Avatar**: `avatarId` is required, and the session uses that avatar's
-//     persona and voice. An avatar without a voice is `422
-//     avatar_has_no_voice`, except in `render` mode, which speaks no word.
-//   - **Mode** (optional): `speech` (speech-to-speech, the default),
-//     `render` (render-only: the agent's emotion and gesture events in,
-//     sealed prompts out; no voice, speech recognition or reply model) or
-//     `text` (the speech server voices your agent's text).
-//   - **Linking** (optional): `avatarSessionId` names one of your live
-//     avatar sessions (`POST /v1/avatar_sessions`); the speech server then
-//     seals the avatar's prompts for that session's renderer, and your
-//     agent relays them without reading them. The avatars are not
-//     compared. The answer echoes `mode` and `avatarSessionId` when either
-//     was sent; no `avatarSessionId` in it means not linked, and no
-//     prompts.
-//   - **Pinned settings**: `settings` pins `session.start` fields from your
-//     backend, over the client's. A client `session.start` or
-//     `session.update` that sets a pinned field is refused, naming it;
-//     appends such as `session.instructions.append` still add to it. Pinned
-//     persona fields override the avatar's.
-//   - **Length**: the session ends at `endsAt` (the reservation plus
-//     `actualDurationSeconds`), whenever the connection opened.
-//   - **Billing**: by the minute from the first usage report (within 30
-//     seconds of connecting) until the end, always to the account that owns
-//     the avatar. A session nobody connects to costs nothing and is closed
-//     as `failed` (`no_user_joined`). A `render` session costs nothing
-//     (its avatar session bills the render). A session started with
-//     `mode` or `avatarSessionId` ends at once when you end it, even while
-//     a connection holds it, and is billed to that moment.
-//   - **Credentials**: an API key with the `sessions` scope (an
-//     avatar-scoped key must name its avatar), or the owner's signed-in user
-//     token where the deployment accepts one (`X-Account-Id` picks among
-//     several accounts). There are no anonymous speech sessions. Read and
-//     end a session with either credential of its account (on a shared
-//     account, ending someone else's may be refused: see the end route).
+//     `atmee-token.<token>`. If the connection drops, start a new session.
+//   - **Choose a mode.** `speech` (default) handles speech-to-speech
+//     conversation. `text` speaks text supplied by your agent. `render`
+//     turns emotion and gesture events into sealed prompts and does not
+//     generate or recognize speech. Send `avatarId` in all modes. In
+//     `speech` and `text` modes, the avatar needs a voice
+//     (`422 avatar_has_no_voice`).
+//   - **Link a renderer.** Set `avatarSessionId` to a live session created
+//     with `POST /v1/avatar_sessions`. Relay the sealed prompts to that
+//     renderer. The response includes `avatarSessionId` when linked.
+//   - **Pin settings.** Set `settings` on your backend to override the
+//     avatar's defaults and prevent clients from setting those fields in
+//     `session.start` or `session.update`. Append events such as
+//     `session.instructions.append` can still add instructions.
+//   - **Track time and charges.** The session expires at `endsAt`, even
+//     if you connect late. Atmee bills the avatar owner's account from
+//     the first usage report, within 30 seconds of connecting. Sessions
+//     with no connection fail with `no_user_joined` and incur no charge.
+//     For `render`, only the linked avatar session bills for rendering.
+//     When you start with `mode` or `avatarSessionId`, ending the session
+//     stops billing immediately, even while the connection is open.
+//
+// An API key needs the `sessions` scope and access to the avatar.
+// Account owners can also use a supported signed-in user token.
 //
 // Takes any type of body and a specified content type.
 //
@@ -11024,48 +10975,35 @@ func (c *Client) CreateSpeechSessionWithBody(ctx context.Context, contentType st
 
 // CreateSpeechSession Start a speech session
 //
-// Starts a realtime speech-to-speech conversation with an avatar over a
-// WebSocket, without video. The answer carries the WebSocket `url` and a
-// short-lived `token`: connect within 60 seconds (`tokenExpiresAt`).
+// Start a realtime speech session with an avatar. Connect to
+// the returned WebSocket `url` before `tokenExpiresAt` (60 seconds).
 //
-//   - **Connecting**: present the token as `Authorization: Bearer <token>`
+//   - **Connect.** Present the `token` as `Authorization: Bearer <token>`
 //     or as the WebSocket subprotocols `atmee-live` and
-//     `atmee-token.<token>`. The first connection holds the session for
-//     good; a client that loses it starts a new session.
-//   - **Avatar**: `avatarId` is required, and the session uses that avatar's
-//     persona and voice. An avatar without a voice is `422
-//     avatar_has_no_voice`, except in `render` mode, which speaks no word.
-//   - **Mode** (optional): `speech` (speech-to-speech, the default),
-//     `render` (render-only: the agent's emotion and gesture events in,
-//     sealed prompts out; no voice, speech recognition or reply model) or
-//     `text` (the speech server voices your agent's text).
-//   - **Linking** (optional): `avatarSessionId` names one of your live
-//     avatar sessions (`POST /v1/avatar_sessions`); the speech server then
-//     seals the avatar's prompts for that session's renderer, and your
-//     agent relays them without reading them. The avatars are not
-//     compared. The answer echoes `mode` and `avatarSessionId` when either
-//     was sent; no `avatarSessionId` in it means not linked, and no
-//     prompts.
-//   - **Pinned settings**: `settings` pins `session.start` fields from your
-//     backend, over the client's. A client `session.start` or
-//     `session.update` that sets a pinned field is refused, naming it;
-//     appends such as `session.instructions.append` still add to it. Pinned
-//     persona fields override the avatar's.
-//   - **Length**: the session ends at `endsAt` (the reservation plus
-//     `actualDurationSeconds`), whenever the connection opened.
-//   - **Billing**: by the minute from the first usage report (within 30
-//     seconds of connecting) until the end, always to the account that owns
-//     the avatar. A session nobody connects to costs nothing and is closed
-//     as `failed` (`no_user_joined`). A `render` session costs nothing
-//     (its avatar session bills the render). A session started with
-//     `mode` or `avatarSessionId` ends at once when you end it, even while
-//     a connection holds it, and is billed to that moment.
-//   - **Credentials**: an API key with the `sessions` scope (an
-//     avatar-scoped key must name its avatar), or the owner's signed-in user
-//     token where the deployment accepts one (`X-Account-Id` picks among
-//     several accounts). There are no anonymous speech sessions. Read and
-//     end a session with either credential of its account (on a shared
-//     account, ending someone else's may be refused: see the end route).
+//     `atmee-token.<token>`. If the connection drops, start a new session.
+//   - **Choose a mode.** `speech` (default) handles speech-to-speech
+//     conversation. `text` speaks text supplied by your agent. `render`
+//     turns emotion and gesture events into sealed prompts and does not
+//     generate or recognize speech. Send `avatarId` in all modes. In
+//     `speech` and `text` modes, the avatar needs a voice
+//     (`422 avatar_has_no_voice`).
+//   - **Link a renderer.** Set `avatarSessionId` to a live session created
+//     with `POST /v1/avatar_sessions`. Relay the sealed prompts to that
+//     renderer. The response includes `avatarSessionId` when linked.
+//   - **Pin settings.** Set `settings` on your backend to override the
+//     avatar's defaults and prevent clients from setting those fields in
+//     `session.start` or `session.update`. Append events such as
+//     `session.instructions.append` can still add instructions.
+//   - **Track time and charges.** The session expires at `endsAt`, even
+//     if you connect late. Atmee bills the avatar owner's account from
+//     the first usage report, within 30 seconds of connecting. Sessions
+//     with no connection fail with `no_user_joined` and incur no charge.
+//     For `render`, only the linked avatar session bills for rendering.
+//     When you start with `mode` or `avatarSessionId`, ending the session
+//     stops billing immediately, even while the connection is open.
+//
+// An API key needs the `sessions` scope and access to the avatar.
+// Account owners can also use a supported signed-in user token.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -13878,20 +13816,18 @@ type ClientWithResponsesInterface interface {
 
 	// GetAccountBalanceWithResponse Get the balance
 	//
-	// Returns the credits the account can spend on sessions, in microcredits
-	// (100 microcredits = 1 credit). An avatar's sponsor pool is not included
-	// (see `GET /v1/avatars/{avatarId}/sponsor`).
+	// View the account's session credit balance in microcredits
+	// (100 microcredits = 1 credit). An API key needs `sessions` or
+	// `avatars:read`, including keys scoped to one avatar.
 	//
-	// - `spendableMicrocredits` is what a session is admitted on: every
-	//   bucket, for every key and signed-in user. There is one kind of
-	//   credit: it pays for every model, each at its own rate.
-	// - Live sessions' reservations are already taken out, and reported as
-	//   `heldByLiveSessionsMicrocredits`.
-	// - `unlimited` is true when sessions are not charged, whatever the
-	//   buckets say.
-	// - `nextExpiry` lists the credits that will expire, soonest first.
-	// - Readable by any key with `sessions` or `avatars:read` (an
-	//   avatar-scoped key included), or a signed-in user of the account.
+	// - `spendableMicrocredits` is the balance available to start sessions.
+	//   It already excludes credits reserved by live sessions, reported
+	//   in `heldByLiveSessionsMicrocredits`.
+	// - When `unlimited` is `true`, sessions incur no credit charges.
+	// - `nextExpiry` lists upcoming credit expirations, soonest first.
+	//
+	// To check credits set aside for a specific avatar, call
+	// `GET /v1/avatars/{avatarId}/sponsor`.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -15347,8 +15283,8 @@ type ClientWithResponsesInterface interface {
 	// GenerateClipWithBodyWithResponse Generate a clip
 	//
 	// To make a saved avatar speak, send `avatarId` and `transcript` together.
-	// The first frame uses the avatar's saved appearance. Its configured Fish
-	// Audio voice speaks the transcript. An optional `prompt` directs the
+	// The first frame uses the avatar's saved appearance, and its configured
+	// voice reads the transcript. An optional `prompt` directs the
 	// motion (default: the subject speaks to camera). Omit `image` and `audio`
 	// in this mode. The transcript is moderated along with the prompt and image.
 	// The clip lasts as long as the speech plus 0.4 seconds of silence before
@@ -15377,7 +15313,7 @@ type ClientWithResponsesInterface interface {
 	// - **Resolution**: 480 × 480 unless you pass `resolution`, the clip's
 	//   output size, one of the sizes in `ClipResolution` (listed with
 	//   their prices in `pricing.generation.clipSizes` on
-	//   `GET /v1/account`). 1080p sizes are coming soon.
+	//   `GET /v1/account`).
 	// - **Output**: the clip as `upload:<uploadId>` (kept 30 days), with a
 	//   `url` to download it that works until `urlExpiresAt`; read the clip
 	//   (`GET /v1/generation/clips/{requestId}`) for a new one.
@@ -15418,8 +15354,8 @@ type ClientWithResponsesInterface interface {
 	// GenerateClipWithResponse Generate a clip
 	//
 	// To make a saved avatar speak, send `avatarId` and `transcript` together.
-	// The first frame uses the avatar's saved appearance. Its configured Fish
-	// Audio voice speaks the transcript. An optional `prompt` directs the
+	// The first frame uses the avatar's saved appearance, and its configured
+	// voice reads the transcript. An optional `prompt` directs the
 	// motion (default: the subject speaks to camera). Omit `image` and `audio`
 	// in this mode. The transcript is moderated along with the prompt and image.
 	// The clip lasts as long as the speech plus 0.4 seconds of silence before
@@ -15448,7 +15384,7 @@ type ClientWithResponsesInterface interface {
 	// - **Resolution**: 480 × 480 unless you pass `resolution`, the clip's
 	//   output size, one of the sizes in `ClipResolution` (listed with
 	//   their prices in `pricing.generation.clipSizes` on
-	//   `GET /v1/account`). 1080p sizes are coming soon.
+	//   `GET /v1/account`).
 	// - **Output**: the clip as `upload:<uploadId>` (kept 30 days), with a
 	//   `url` to download it that works until `urlExpiresAt`; read the clip
 	//   (`GET /v1/generation/clips/{requestId}`) for a new one.
@@ -15801,48 +15737,35 @@ type ClientWithResponsesInterface interface {
 
 	// CreateSpeechSessionWithBodyWithResponse Start a speech session
 	//
-	// Starts a realtime speech-to-speech conversation with an avatar over a
-	// WebSocket, without video. The answer carries the WebSocket `url` and a
-	// short-lived `token`: connect within 60 seconds (`tokenExpiresAt`).
+	// Start a realtime speech session with an avatar. Connect to
+	// the returned WebSocket `url` before `tokenExpiresAt` (60 seconds).
 	//
-	// - **Connecting**: present the token as `Authorization: Bearer <token>`
+	// - **Connect.** Present the `token` as `Authorization: Bearer <token>`
 	//   or as the WebSocket subprotocols `atmee-live` and
-	//   `atmee-token.<token>`. The first connection holds the session for
-	//   good; a client that loses it starts a new session.
-	// - **Avatar**: `avatarId` is required, and the session uses that avatar's
-	//   persona and voice. An avatar without a voice is `422
-	//   avatar_has_no_voice`, except in `render` mode, which speaks no word.
-	// - **Mode** (optional): `speech` (speech-to-speech, the default),
-	//   `render` (render-only: the agent's emotion and gesture events in,
-	//   sealed prompts out; no voice, speech recognition or reply model) or
-	//   `text` (the speech server voices your agent's text).
-	// - **Linking** (optional): `avatarSessionId` names one of your live
-	//   avatar sessions (`POST /v1/avatar_sessions`); the speech server then
-	//   seals the avatar's prompts for that session's renderer, and your
-	//   agent relays them without reading them. The avatars are not
-	//   compared. The answer echoes `mode` and `avatarSessionId` when either
-	//   was sent; no `avatarSessionId` in it means not linked, and no
-	//   prompts.
-	// - **Pinned settings**: `settings` pins `session.start` fields from your
-	//   backend, over the client's. A client `session.start` or
-	//   `session.update` that sets a pinned field is refused, naming it;
-	//   appends such as `session.instructions.append` still add to it. Pinned
-	//   persona fields override the avatar's.
-	// - **Length**: the session ends at `endsAt` (the reservation plus
-	//   `actualDurationSeconds`), whenever the connection opened.
-	// - **Billing**: by the minute from the first usage report (within 30
-	//   seconds of connecting) until the end, always to the account that owns
-	//   the avatar. A session nobody connects to costs nothing and is closed
-	//   as `failed` (`no_user_joined`). A `render` session costs nothing
-	//   (its avatar session bills the render). A session started with
-	//   `mode` or `avatarSessionId` ends at once when you end it, even while
-	//   a connection holds it, and is billed to that moment.
-	// - **Credentials**: an API key with the `sessions` scope (an
-	//   avatar-scoped key must name its avatar), or the owner's signed-in user
-	//   token where the deployment accepts one (`X-Account-Id` picks among
-	//   several accounts). There are no anonymous speech sessions. Read and
-	//   end a session with either credential of its account (on a shared
-	//   account, ending someone else's may be refused: see the end route).
+	//   `atmee-token.<token>`. If the connection drops, start a new session.
+	// - **Choose a mode.** `speech` (default) handles speech-to-speech
+	//   conversation. `text` speaks text supplied by your agent. `render`
+	//   turns emotion and gesture events into sealed prompts and does not
+	//   generate or recognize speech. Send `avatarId` in all modes. In
+	//   `speech` and `text` modes, the avatar needs a voice
+	//   (`422 avatar_has_no_voice`).
+	// - **Link a renderer.** Set `avatarSessionId` to a live session created
+	//   with `POST /v1/avatar_sessions`. Relay the sealed prompts to that
+	//   renderer. The response includes `avatarSessionId` when linked.
+	// - **Pin settings.** Set `settings` on your backend to override the
+	//   avatar's defaults and prevent clients from setting those fields in
+	//   `session.start` or `session.update`. Append events such as
+	//   `session.instructions.append` can still add instructions.
+	// - **Track time and charges.** The session expires at `endsAt`, even
+	//   if you connect late. Atmee bills the avatar owner's account from
+	//   the first usage report, within 30 seconds of connecting. Sessions
+	//   with no connection fail with `no_user_joined` and incur no charge.
+	//   For `render`, only the linked avatar session bills for rendering.
+	//   When you start with `mode` or `avatarSessionId`, ending the session
+	//   stops billing immediately, even while the connection is open.
+	//
+	// An API key needs the `sessions` scope and access to the avatar.
+	// Account owners can also use a supported signed-in user token.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -15851,48 +15774,35 @@ type ClientWithResponsesInterface interface {
 
 	// CreateSpeechSessionWithResponse Start a speech session
 	//
-	// Starts a realtime speech-to-speech conversation with an avatar over a
-	// WebSocket, without video. The answer carries the WebSocket `url` and a
-	// short-lived `token`: connect within 60 seconds (`tokenExpiresAt`).
+	// Start a realtime speech session with an avatar. Connect to
+	// the returned WebSocket `url` before `tokenExpiresAt` (60 seconds).
 	//
-	// - **Connecting**: present the token as `Authorization: Bearer <token>`
+	// - **Connect.** Present the `token` as `Authorization: Bearer <token>`
 	//   or as the WebSocket subprotocols `atmee-live` and
-	//   `atmee-token.<token>`. The first connection holds the session for
-	//   good; a client that loses it starts a new session.
-	// - **Avatar**: `avatarId` is required, and the session uses that avatar's
-	//   persona and voice. An avatar without a voice is `422
-	//   avatar_has_no_voice`, except in `render` mode, which speaks no word.
-	// - **Mode** (optional): `speech` (speech-to-speech, the default),
-	//   `render` (render-only: the agent's emotion and gesture events in,
-	//   sealed prompts out; no voice, speech recognition or reply model) or
-	//   `text` (the speech server voices your agent's text).
-	// - **Linking** (optional): `avatarSessionId` names one of your live
-	//   avatar sessions (`POST /v1/avatar_sessions`); the speech server then
-	//   seals the avatar's prompts for that session's renderer, and your
-	//   agent relays them without reading them. The avatars are not
-	//   compared. The answer echoes `mode` and `avatarSessionId` when either
-	//   was sent; no `avatarSessionId` in it means not linked, and no
-	//   prompts.
-	// - **Pinned settings**: `settings` pins `session.start` fields from your
-	//   backend, over the client's. A client `session.start` or
-	//   `session.update` that sets a pinned field is refused, naming it;
-	//   appends such as `session.instructions.append` still add to it. Pinned
-	//   persona fields override the avatar's.
-	// - **Length**: the session ends at `endsAt` (the reservation plus
-	//   `actualDurationSeconds`), whenever the connection opened.
-	// - **Billing**: by the minute from the first usage report (within 30
-	//   seconds of connecting) until the end, always to the account that owns
-	//   the avatar. A session nobody connects to costs nothing and is closed
-	//   as `failed` (`no_user_joined`). A `render` session costs nothing
-	//   (its avatar session bills the render). A session started with
-	//   `mode` or `avatarSessionId` ends at once when you end it, even while
-	//   a connection holds it, and is billed to that moment.
-	// - **Credentials**: an API key with the `sessions` scope (an
-	//   avatar-scoped key must name its avatar), or the owner's signed-in user
-	//   token where the deployment accepts one (`X-Account-Id` picks among
-	//   several accounts). There are no anonymous speech sessions. Read and
-	//   end a session with either credential of its account (on a shared
-	//   account, ending someone else's may be refused: see the end route).
+	//   `atmee-token.<token>`. If the connection drops, start a new session.
+	// - **Choose a mode.** `speech` (default) handles speech-to-speech
+	//   conversation. `text` speaks text supplied by your agent. `render`
+	//   turns emotion and gesture events into sealed prompts and does not
+	//   generate or recognize speech. Send `avatarId` in all modes. In
+	//   `speech` and `text` modes, the avatar needs a voice
+	//   (`422 avatar_has_no_voice`).
+	// - **Link a renderer.** Set `avatarSessionId` to a live session created
+	//   with `POST /v1/avatar_sessions`. Relay the sealed prompts to that
+	//   renderer. The response includes `avatarSessionId` when linked.
+	// - **Pin settings.** Set `settings` on your backend to override the
+	//   avatar's defaults and prevent clients from setting those fields in
+	//   `session.start` or `session.update`. Append events such as
+	//   `session.instructions.append` can still add instructions.
+	// - **Track time and charges.** The session expires at `endsAt`, even
+	//   if you connect late. Atmee bills the avatar owner's account from
+	//   the first usage report, within 30 seconds of connecting. Sessions
+	//   with no connection fail with `no_user_joined` and incur no charge.
+	//   For `render`, only the linked avatar session bills for rendering.
+	//   When you start with `mode` or `avatarSessionId`, ending the session
+	//   stops billing immediately, even while the connection is open.
+	//
+	// An API key needs the `sessions` scope and access to the avatar.
+	// Account owners can also use a supported signed-in user token.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -19556,20 +19466,18 @@ func (c *ClientWithResponses) GetAccountWithResponse(ctx context.Context, reqEdi
 
 // GetAccountBalanceWithResponse Get the balance
 //
-// Returns the credits the account can spend on sessions, in microcredits
-// (100 microcredits = 1 credit). An avatar's sponsor pool is not included
-// (see `GET /v1/avatars/{avatarId}/sponsor`).
+// View the account's session credit balance in microcredits
+// (100 microcredits = 1 credit). An API key needs `sessions` or
+// `avatars:read`, including keys scoped to one avatar.
 //
-//   - `spendableMicrocredits` is what a session is admitted on: every
-//     bucket, for every key and signed-in user. There is one kind of
-//     credit: it pays for every model, each at its own rate.
-//   - Live sessions' reservations are already taken out, and reported as
-//     `heldByLiveSessionsMicrocredits`.
-//   - `unlimited` is true when sessions are not charged, whatever the
-//     buckets say.
-//   - `nextExpiry` lists the credits that will expire, soonest first.
-//   - Readable by any key with `sessions` or `avatars:read` (an
-//     avatar-scoped key included), or a signed-in user of the account.
+//   - `spendableMicrocredits` is the balance available to start sessions.
+//     It already excludes credits reserved by live sessions, reported
+//     in `heldByLiveSessionsMicrocredits`.
+//   - When `unlimited` is `true`, sessions incur no credit charges.
+//   - `nextExpiry` lists upcoming credit expirations, soonest first.
+//
+// To check credits set aside for a specific avatar, call
+// `GET /v1/avatars/{avatarId}/sponsor`.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -21366,8 +21274,8 @@ func (c *ClientWithResponses) ListGenerationsWithResponse(ctx context.Context, p
 // GenerateClipWithBodyWithResponse Generate a clip
 //
 // To make a saved avatar speak, send `avatarId` and `transcript` together.
-// The first frame uses the avatar's saved appearance. Its configured Fish
-// Audio voice speaks the transcript. An optional `prompt` directs the
+// The first frame uses the avatar's saved appearance, and its configured
+// voice reads the transcript. An optional `prompt` directs the
 // motion (default: the subject speaks to camera). Omit `image` and `audio`
 // in this mode. The transcript is moderated along with the prompt and image.
 // The clip lasts as long as the speech plus 0.4 seconds of silence before
@@ -21396,7 +21304,7 @@ func (c *ClientWithResponses) ListGenerationsWithResponse(ctx context.Context, p
 //   - **Resolution**: 480 × 480 unless you pass `resolution`, the clip's
 //     output size, one of the sizes in `ClipResolution` (listed with
 //     their prices in `pricing.generation.clipSizes` on
-//     `GET /v1/account`). 1080p sizes are coming soon.
+//     `GET /v1/account`).
 //   - **Output**: the clip as `upload:<uploadId>` (kept 30 days), with a
 //     `url` to download it that works until `urlExpiresAt`; read the clip
 //     (`GET /v1/generation/clips/{requestId}`) for a new one.
@@ -21443,8 +21351,8 @@ func (c *ClientWithResponses) GenerateClipWithBodyWithResponse(ctx context.Conte
 // GenerateClipWithResponse Generate a clip
 //
 // To make a saved avatar speak, send `avatarId` and `transcript` together.
-// The first frame uses the avatar's saved appearance. Its configured Fish
-// Audio voice speaks the transcript. An optional `prompt` directs the
+// The first frame uses the avatar's saved appearance, and its configured
+// voice reads the transcript. An optional `prompt` directs the
 // motion (default: the subject speaks to camera). Omit `image` and `audio`
 // in this mode. The transcript is moderated along with the prompt and image.
 // The clip lasts as long as the speech plus 0.4 seconds of silence before
@@ -21473,7 +21381,7 @@ func (c *ClientWithResponses) GenerateClipWithBodyWithResponse(ctx context.Conte
 //   - **Resolution**: 480 × 480 unless you pass `resolution`, the clip's
 //     output size, one of the sizes in `ClipResolution` (listed with
 //     their prices in `pricing.generation.clipSizes` on
-//     `GET /v1/account`). 1080p sizes are coming soon.
+//     `GET /v1/account`).
 //   - **Output**: the clip as `upload:<uploadId>` (kept 30 days), with a
 //     `url` to download it that works until `urlExpiresAt`; read the clip
 //     (`GET /v1/generation/clips/{requestId}`) for a new one.
@@ -21897,48 +21805,35 @@ func (c *ClientWithResponses) StartEmbedSessionWithResponse(ctx context.Context,
 
 // CreateSpeechSessionWithBodyWithResponse Start a speech session
 //
-// Starts a realtime speech-to-speech conversation with an avatar over a
-// WebSocket, without video. The answer carries the WebSocket `url` and a
-// short-lived `token`: connect within 60 seconds (`tokenExpiresAt`).
+// Start a realtime speech session with an avatar. Connect to
+// the returned WebSocket `url` before `tokenExpiresAt` (60 seconds).
 //
-//   - **Connecting**: present the token as `Authorization: Bearer <token>`
+//   - **Connect.** Present the `token` as `Authorization: Bearer <token>`
 //     or as the WebSocket subprotocols `atmee-live` and
-//     `atmee-token.<token>`. The first connection holds the session for
-//     good; a client that loses it starts a new session.
-//   - **Avatar**: `avatarId` is required, and the session uses that avatar's
-//     persona and voice. An avatar without a voice is `422
-//     avatar_has_no_voice`, except in `render` mode, which speaks no word.
-//   - **Mode** (optional): `speech` (speech-to-speech, the default),
-//     `render` (render-only: the agent's emotion and gesture events in,
-//     sealed prompts out; no voice, speech recognition or reply model) or
-//     `text` (the speech server voices your agent's text).
-//   - **Linking** (optional): `avatarSessionId` names one of your live
-//     avatar sessions (`POST /v1/avatar_sessions`); the speech server then
-//     seals the avatar's prompts for that session's renderer, and your
-//     agent relays them without reading them. The avatars are not
-//     compared. The answer echoes `mode` and `avatarSessionId` when either
-//     was sent; no `avatarSessionId` in it means not linked, and no
-//     prompts.
-//   - **Pinned settings**: `settings` pins `session.start` fields from your
-//     backend, over the client's. A client `session.start` or
-//     `session.update` that sets a pinned field is refused, naming it;
-//     appends such as `session.instructions.append` still add to it. Pinned
-//     persona fields override the avatar's.
-//   - **Length**: the session ends at `endsAt` (the reservation plus
-//     `actualDurationSeconds`), whenever the connection opened.
-//   - **Billing**: by the minute from the first usage report (within 30
-//     seconds of connecting) until the end, always to the account that owns
-//     the avatar. A session nobody connects to costs nothing and is closed
-//     as `failed` (`no_user_joined`). A `render` session costs nothing
-//     (its avatar session bills the render). A session started with
-//     `mode` or `avatarSessionId` ends at once when you end it, even while
-//     a connection holds it, and is billed to that moment.
-//   - **Credentials**: an API key with the `sessions` scope (an
-//     avatar-scoped key must name its avatar), or the owner's signed-in user
-//     token where the deployment accepts one (`X-Account-Id` picks among
-//     several accounts). There are no anonymous speech sessions. Read and
-//     end a session with either credential of its account (on a shared
-//     account, ending someone else's may be refused: see the end route).
+//     `atmee-token.<token>`. If the connection drops, start a new session.
+//   - **Choose a mode.** `speech` (default) handles speech-to-speech
+//     conversation. `text` speaks text supplied by your agent. `render`
+//     turns emotion and gesture events into sealed prompts and does not
+//     generate or recognize speech. Send `avatarId` in all modes. In
+//     `speech` and `text` modes, the avatar needs a voice
+//     (`422 avatar_has_no_voice`).
+//   - **Link a renderer.** Set `avatarSessionId` to a live session created
+//     with `POST /v1/avatar_sessions`. Relay the sealed prompts to that
+//     renderer. The response includes `avatarSessionId` when linked.
+//   - **Pin settings.** Set `settings` on your backend to override the
+//     avatar's defaults and prevent clients from setting those fields in
+//     `session.start` or `session.update`. Append events such as
+//     `session.instructions.append` can still add instructions.
+//   - **Track time and charges.** The session expires at `endsAt`, even
+//     if you connect late. Atmee bills the avatar owner's account from
+//     the first usage report, within 30 seconds of connecting. Sessions
+//     with no connection fail with `no_user_joined` and incur no charge.
+//     For `render`, only the linked avatar session bills for rendering.
+//     When you start with `mode` or `avatarSessionId`, ending the session
+//     stops billing immediately, even while the connection is open.
+//
+// An API key needs the `sessions` scope and access to the avatar.
+// Account owners can also use a supported signed-in user token.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -21953,48 +21848,35 @@ func (c *ClientWithResponses) CreateSpeechSessionWithBodyWithResponse(ctx contex
 
 // CreateSpeechSessionWithResponse Start a speech session
 //
-// Starts a realtime speech-to-speech conversation with an avatar over a
-// WebSocket, without video. The answer carries the WebSocket `url` and a
-// short-lived `token`: connect within 60 seconds (`tokenExpiresAt`).
+// Start a realtime speech session with an avatar. Connect to
+// the returned WebSocket `url` before `tokenExpiresAt` (60 seconds).
 //
-//   - **Connecting**: present the token as `Authorization: Bearer <token>`
+//   - **Connect.** Present the `token` as `Authorization: Bearer <token>`
 //     or as the WebSocket subprotocols `atmee-live` and
-//     `atmee-token.<token>`. The first connection holds the session for
-//     good; a client that loses it starts a new session.
-//   - **Avatar**: `avatarId` is required, and the session uses that avatar's
-//     persona and voice. An avatar without a voice is `422
-//     avatar_has_no_voice`, except in `render` mode, which speaks no word.
-//   - **Mode** (optional): `speech` (speech-to-speech, the default),
-//     `render` (render-only: the agent's emotion and gesture events in,
-//     sealed prompts out; no voice, speech recognition or reply model) or
-//     `text` (the speech server voices your agent's text).
-//   - **Linking** (optional): `avatarSessionId` names one of your live
-//     avatar sessions (`POST /v1/avatar_sessions`); the speech server then
-//     seals the avatar's prompts for that session's renderer, and your
-//     agent relays them without reading them. The avatars are not
-//     compared. The answer echoes `mode` and `avatarSessionId` when either
-//     was sent; no `avatarSessionId` in it means not linked, and no
-//     prompts.
-//   - **Pinned settings**: `settings` pins `session.start` fields from your
-//     backend, over the client's. A client `session.start` or
-//     `session.update` that sets a pinned field is refused, naming it;
-//     appends such as `session.instructions.append` still add to it. Pinned
-//     persona fields override the avatar's.
-//   - **Length**: the session ends at `endsAt` (the reservation plus
-//     `actualDurationSeconds`), whenever the connection opened.
-//   - **Billing**: by the minute from the first usage report (within 30
-//     seconds of connecting) until the end, always to the account that owns
-//     the avatar. A session nobody connects to costs nothing and is closed
-//     as `failed` (`no_user_joined`). A `render` session costs nothing
-//     (its avatar session bills the render). A session started with
-//     `mode` or `avatarSessionId` ends at once when you end it, even while
-//     a connection holds it, and is billed to that moment.
-//   - **Credentials**: an API key with the `sessions` scope (an
-//     avatar-scoped key must name its avatar), or the owner's signed-in user
-//     token where the deployment accepts one (`X-Account-Id` picks among
-//     several accounts). There are no anonymous speech sessions. Read and
-//     end a session with either credential of its account (on a shared
-//     account, ending someone else's may be refused: see the end route).
+//     `atmee-token.<token>`. If the connection drops, start a new session.
+//   - **Choose a mode.** `speech` (default) handles speech-to-speech
+//     conversation. `text` speaks text supplied by your agent. `render`
+//     turns emotion and gesture events into sealed prompts and does not
+//     generate or recognize speech. Send `avatarId` in all modes. In
+//     `speech` and `text` modes, the avatar needs a voice
+//     (`422 avatar_has_no_voice`).
+//   - **Link a renderer.** Set `avatarSessionId` to a live session created
+//     with `POST /v1/avatar_sessions`. Relay the sealed prompts to that
+//     renderer. The response includes `avatarSessionId` when linked.
+//   - **Pin settings.** Set `settings` on your backend to override the
+//     avatar's defaults and prevent clients from setting those fields in
+//     `session.start` or `session.update`. Append events such as
+//     `session.instructions.append` can still add instructions.
+//   - **Track time and charges.** The session expires at `endsAt`, even
+//     if you connect late. Atmee bills the avatar owner's account from
+//     the first usage report, within 30 seconds of connecting. Sessions
+//     with no connection fail with `no_user_joined` and incur no charge.
+//     For `render`, only the linked avatar session bills for rendering.
+//     When you start with `mode` or `avatarSessionId`, ending the session
+//     stops billing immediately, even while the connection is open.
+//
+// An API key needs the `sessions` scope and access to the avatar.
+// Account owners can also use a supported signed-in user token.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //

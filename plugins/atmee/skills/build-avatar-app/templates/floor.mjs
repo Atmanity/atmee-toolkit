@@ -1,10 +1,7 @@
 // When a typed turn may go to the avatar.
 //
-// This works around today's platform: Causeur takes a typed turn (lk.chat)
-// the moment it arrives. One that lands while the avatar speaks cuts it off,
-// and one that lands as the avatar starts an event's reply is lost; the app's
-// events, by contrast, wait for the floor. Once Causeur waits for the floor
-// with typed turns too, delete this file and send lk.chat directly.
+// Hold typed turns (lk.chat) until the avatar finishes speaking and queued
+// app events have had a chance to start their replies.
 //
 //   const floor = createFloor((text) => sendChat(text));
 //   floor.speaking(true | false)   the avatar started or stopped speaking
@@ -14,7 +11,7 @@
 //   floor.close()                  the session is over
 export const QUIET_MS = 1_500;        // quiet this long = the avatar's turn is over (gaps inside a reply are under 1 s)
 export const REPLY_WAIT_MS = 10_000;  // after a typed turn, how long the floor stays the avatar's if it never starts answering
-const EVENT_TTL_S = 10;               // Causeur's default ttl_s
+const EVENT_TTL_S = 10;               // Default ttl_s for app events
 
 export function createFloor(sendTurn) {
   let speaking = false, settled = true, closed = false, quietTimer;

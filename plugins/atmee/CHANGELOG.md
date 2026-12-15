@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.22 (2026-12-08)
+
+
+### Bug Fixes
+
+* **build-avatar-app:** document live camera input and current sessions API
+
 ## 0.10.21 (2026-12-08)
 
 

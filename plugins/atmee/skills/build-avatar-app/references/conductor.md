@@ -8,13 +8,14 @@ interview, a lesson and quiz, an onboarding). A free conversation needs none;
 
 ## How it runs
 
-- At the end of every turn a judge model checks each condition (`when`) on the
-  current step's edges; the likeliest edge is taken. An edge without a
-  condition is the default, usually back to the same step: "stay here until
-  the condition holds".
-- An edge marked `speak` lets the avatar go on into the next step without
-  waiting for the user (`speakAfterS` seconds after its turn, 0.1 to 10). Chain
-  them for a lecture; end the chain in a step that waits.
+- Once the visitor has heard a reply under the current step's instructions,
+  a judge scores its edge conditions (`when`) at turn boundaries. Edges
+  without a condition share the probability that none holds, split by
+  weight. The conductor takes the likeliest edge by default. An edge back
+  to the current step lets the conversation stay there.
+- A `speak` edge taken after an avatar turn lets it speak in the next step
+  after `speakAfterS` seconds (0.1 to 10), provided the floor is still free.
+  Chain these edges for a lecture, then end the chain in a step that waits.
 - A step without edges is the end.
 - The app's `state` is added after the current step's instructions: put the
   fixed script in the graph and the changing facts (the job description, the
